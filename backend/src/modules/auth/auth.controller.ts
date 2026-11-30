@@ -36,11 +36,11 @@ export class AuthController {
 				res.status(400).json({ message: "Name, Email and Password are required" });
 				return;
 			}
-			console.log("Registering user 1:", { name, email, password });
+			//console.log("Registering user 1:", { name, email, password });
 			const user = await AuthService.register(name, email, password);
-			console.log("Registering user 2:", { name, email, password });
+			//console.log("Registering user 2:", { name, email, password });
 			const token = await AuthService.generateToken(user.id);
-			console.log("Registering user 3:", { name, email, password });
+			//console.log("Registering user 3:", { name, email, password });
 			res.status(200).json({ message: "Auth OK", token, tokenType: "Bearer", expiresIn: 3600 });
 		} catch (error) {
 			res.status(500).json({

@@ -46,15 +46,16 @@ export class AuthService {
       const passwordHash = await bcrypt.hash(password, 12);
 
       const studentRole = await Role.findOne({
-        where: { name: "alumno" },
+        where: { name: "STUDENT" },
         transaction
       });
 
-      if (!studentRole) throw new Error("alumno role not found");
+      if (!studentRole) throw new Error("STUDENT role not found");
 
       const user = await User.create({name: name, passwordHash, email: email}, { transaction });
 
       await UserRole.create({ userId: user.id, roleId: studentRole.id }, { transaction });
+      
 
       return user;
     });
