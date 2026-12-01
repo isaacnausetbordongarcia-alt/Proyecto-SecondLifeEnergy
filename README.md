@@ -4,6 +4,13 @@ API REST del proyecto **Second Life Energy**: plataforma con gestión de usuario
 
 ---
 
+## Épicas de cada integrante
+
+- Épica 2: Isaac
+- Épica 4: Sergio
+- Épica 5: Alberto
+- Épica 6: Haridian
+
 ## Stack
 
 | Capa | Tecnología |
