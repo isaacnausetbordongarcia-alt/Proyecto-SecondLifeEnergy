@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from "express";
 
 export async function extractBasicAuthHeader(req: Request, res: Response, next: NextFunction): Promise<void> {
   const unauthorized = () => {
-    res.setHeader("WWW-Authenticate", 'Basic realm="Bicycle API"');
+    res.setHeader("WWW-Authenticate", 'Basic realm="Second Life Energy API"');
     res.status(401).json({ message: "Non valid credentials" });
   };
 
@@ -25,7 +25,7 @@ export async function extractBasicAuthHeader(req: Request, res: Response, next: 
 
     next();
   } catch (error) {
-    res.setHeader("WWW-Authenticate", 'Basic realm="Bicycle API"');
+    res.setHeader("WWW-Authenticate", 'Basic realm="Second Life Energy API"');
     res.status(500).json({ message: error });
   }
 }
