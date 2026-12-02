@@ -1,15 +1,18 @@
 info:
-  name: Untitled
+  name: User Register
   type: http
-  seq: 1
+  seq: 2
 
 http:
   method: POST
-  url: http://localhost:3000/api/auth/login
+  url: http://localhost:3000/api/auth/register
+  body:
+    type: json
+    data: ""
   auth:
     type: basic
-    username: Admin
-    password: hash-pendiente-admin
+    username: admin@secondlifeenergy.com
+    password: mysecret
 
 settings:
   encodeUrl: true
