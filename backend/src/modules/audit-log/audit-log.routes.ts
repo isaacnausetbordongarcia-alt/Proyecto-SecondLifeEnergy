@@ -7,10 +7,8 @@ const router = Router();
 
 router.use(bearerAuth);
 
-router.get("/", authorize("audit-log:read"), AuditLogController.getAll);
-
-router.get("/entity/:entity/:entityId", authorize("audit-log:read"), AuditLogController.getByEntity);
-
-router.get("/:id", authorize("audit-log:read"), AuditLogController.getById);
+router.get("/", authorize("audit-log:read"), AuditLogController.findAll);
+router.get("/:id", authorize("audit-log:read"), AuditLogController.findById);
+router.post("/", authorize("audit-log:create"), AuditLogController.create);
 
 export default router;
