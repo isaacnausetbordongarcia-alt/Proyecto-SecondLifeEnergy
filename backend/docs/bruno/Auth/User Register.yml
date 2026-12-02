@@ -8,10 +8,13 @@ http:
   url: http://localhost:3000/api/auth/register
   body:
     type: json
-    data: ""
+    data: |-
+      {
+        "name": "STUDENT"
+      }
   auth:
     type: basic
-    username: admin@secondlifeenergy.com
+    username: STUDENT@STUDENT.STUDENT
     password: mysecret
 
 settings:
