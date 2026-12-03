@@ -28,7 +28,7 @@ ArticleResource.init(
     },
     {
         sequelize,
-        tableName: "ArticleResources",
+        tableName: "article_resources",
         timestamps: false,
     }
 );

@@ -11,14 +11,16 @@ http:
     data: |-
       {
         "categoryId": 1,
-        "createdById": 1,
-        "name": "Batería de prueba",
-        "type": "battery",
+        "createdById": 3,
+        "name": "Prueba de artículo",
+        "type": "Baterías de litio reutilizadas",
         "specifications": "{}",
         "stock": 3,
         "status": "available"
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTYyMDc1NTMsImV4cCI6MTc5NjIxMTE1MywiYXVkIjoic2Vjb25kbGlmZWVuZXJneS1jbGllbnQiLCJpc3MiOiJzZWNvbmRsaWZlZW5lcmd5LWFwaSIsInN1YiI6IjEifQ.HZUMzU2ACGI__1kvM1gSSZ7TVml5dOvHzdNa2szKaTU
 
 settings:
   encodeUrl: true

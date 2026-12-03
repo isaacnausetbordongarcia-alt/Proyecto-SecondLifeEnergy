@@ -5,11 +5,18 @@ info:
 
 http:
   method: POST
-  url: http://localhost:3000/api/resources/10/tags/1
+  url: http://localhost:3000/api/resource-tags
   body:
     type: json
-    data: ""
-  auth: inherit
+    data: |-
+      {
+        "resourceId": 8,
+        "tagId": 2
+
+      }
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTYyMTEyNTIsImV4cCI6MTc5NjIxNDg1MiwiYXVkIjoic2Vjb25kbGlmZWVuZXJneS1jbGllbnQiLCJpc3MiOiJzZWNvbmRsaWZlZW5lcmd5LWFwaSIsInN1YiI6IjEifQ.VbMBINdy78DxbCuXxofRa_8l9KfLEkUzxUEhUYeRYCA
 
 settings:
   encodeUrl: true

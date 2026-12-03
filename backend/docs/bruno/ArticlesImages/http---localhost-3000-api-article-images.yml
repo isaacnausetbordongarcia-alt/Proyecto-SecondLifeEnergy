@@ -13,7 +13,9 @@ http:
         "articleId": 1,
         "url": "imagen-prueba.jpg"
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTYyMDc1NTMsImV4cCI6MTc5NjIxMTE1MywiYXVkIjoic2Vjb25kbGlmZWVuZXJneS1jbGllbnQiLCJpc3MiOiJzZWNvbmRsaWZlZW5lcmd5LWFwaSIsInN1YiI6IjEifQ.HZUMzU2ACGI__1kvM1gSSZ7TVml5dOvHzdNa2szKaTU
 
 settings:
   encodeUrl: true

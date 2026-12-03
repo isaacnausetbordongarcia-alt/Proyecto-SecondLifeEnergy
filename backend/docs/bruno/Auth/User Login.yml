@@ -8,8 +8,8 @@ http:
   url: http://localhost:3000/api/auth/login
   auth:
     type: basic
-    username: Admin
-    password: hash-pendiente-admin
+    username: admin@secondlifeenergy.com
+    password: mysecret
 
 settings:
   encodeUrl: true

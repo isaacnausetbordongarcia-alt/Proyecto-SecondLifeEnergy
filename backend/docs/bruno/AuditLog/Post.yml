@@ -1,0 +1,29 @@
+info:
+  name: Post
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://localhost:3000/api/audit-logs
+  body:
+    type: json
+    data: |-
+      {
+        "userId": 1,
+        "entity": "Article",
+        "entityId": 5,
+        "action": "update",
+        "previousValues": { "stock": 3 },
+        "newValues": { "stock": 10 }
+      }
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTYyMTI0NTAsImV4cCI6MTc5NjIxNjA1MCwiYXVkIjoic2Vjb25kbGlmZWVuZXJneS1jbGllbnQiLCJpc3MiOiJzZWNvbmRsaWZlZW5lcmd5LWFwaSIsInN1YiI6IjEifQ.KgwgkYuNb_VuUZYvMKJxOFAP-KG9cQUqGxSU_kTMIDk
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

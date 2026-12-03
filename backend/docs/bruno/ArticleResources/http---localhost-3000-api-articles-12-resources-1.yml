@@ -5,11 +5,17 @@ info:
 
 http:
   method: POST
-  url: http://localhost:3000/api/articles/12/resources/1
+  url: http://localhost:3000/api/article-resources
   body:
     type: json
-    data: ""
-  auth: inherit
+    data: |-
+      {
+        "articleId": 5,
+        "resourceId": 2
+      }
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTYyMTEyNTIsImV4cCI6MTc5NjIxNDg1MiwiYXVkIjoic2Vjb25kbGlmZWVuZXJneS1jbGllbnQiLCJpc3MiOiJzZWNvbmRsaWZlZW5lcmd5LWFwaSIsInN1YiI6IjEifQ.VbMBINdy78DxbCuXxofRa_8l9KfLEkUzxUEhUYeRYCA
 
 settings:
   encodeUrl: true
