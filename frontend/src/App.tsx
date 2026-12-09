@@ -1,6 +1,6 @@
 // src/App.tsx
 import { useEffect, useState } from 'react'
-import AuthPage from './features/auth/pages/AuthPage'
+import AuthPage from './features/auth/pages/AuthPage.tsx'
 import { clearSession, getSession, SESSION_EVENT } from './services/session'
 
 // Cuando tengas cada página, impórtala aquí y úsala en `pages`:
