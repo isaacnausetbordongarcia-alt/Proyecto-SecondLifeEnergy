@@ -69,7 +69,7 @@ Article.init(
     },
     {
         sequelize,
-        tableName: "Articles",
+        tableName: "articles",
         timestamps: true,
     }
 );
