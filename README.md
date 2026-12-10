@@ -335,7 +335,7 @@ Roles definidos en `seed-roles`:
 
 Leyenda: ✅ permitido · ❌ denegado · ✅* permitido **solo sobre lo propio** (ver notas) · — sin definir en el documento.
 
-### Usuarios y acceso
+### Usuarios y acceso (Épica 4 - Sergio)
 
 | Recurso | Operación | Admin | Teacher | Client | Guest | Student |
 |---|---|:-:|:-:|:-:|:-:|:-:|
@@ -523,7 +523,7 @@ npm run dev
 
 ---
 
-## Guía del frontend
+## Guía del frontend (Épica 2 - Isaac)
 
 Cada equipo desarrolla su propio frontend, que consume esta API. Stack de referencia del proyecto:
 
