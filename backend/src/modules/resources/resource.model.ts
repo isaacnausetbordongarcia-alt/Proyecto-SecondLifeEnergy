@@ -69,7 +69,7 @@ Resource.init(
     },
     {
         sequelize,
-        tableName: "Resources",
+        tableName: "resources",
         timestamps: false,
     }
 );
