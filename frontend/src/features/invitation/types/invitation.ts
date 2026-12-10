@@ -5,7 +5,7 @@ export interface Invitation {
     id: number
     email: string
     roleId: number              
-    invitedBy: number           
+    invitedById: number
     token?: string              
     status?: InvitationStatus
     expiresAt: string
