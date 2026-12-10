@@ -1,6 +1,7 @@
 // src/App.tsx
 import { useEffect, useState } from 'react'
 import AuthPage from './features/auth/pages/AuthPage.tsx'
+import InvitationPage from './features/invitation/pages/InvitationPage.tsx'
 import { clearSession, getSession, SESSION_EVENT } from './services/session'
 
 // Cuando tengas cada página, impórtala aquí y úsala en `pages`:
@@ -64,18 +65,18 @@ function App() {
     'role-permissions': <Placeholder title="Permisos por rol" />,
     'kit-components': <Placeholder title="Componentes del kit" />,
     'article-image': <Placeholder title="Imágenes de artículos" />,
-    'invitations': <Placeholder title="Invitaciones" />,
+    'invitations': <InvitationPage />,
     'stock-movements': <Placeholder title="Movimientos de stock" />,
   }
 
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
-        <span className="font-semibold text-emerald-700">Second Life Energy · {session.username}</span>
+        <span className="font-semibold text-sle-green-strong">Second Life Energy · {session.username}</span>
         <button
           type="button"
           onClick={clearSession}
-          className="rounded-lg border border-slate-300 px-4 py-2 hover:bg-slate-100"
+          className="rounded border border-sle-blue px-4 py-2 text-sle-navy hover:bg-sle-base"
         >
           Cerrar sesión
         </button>
@@ -88,7 +89,7 @@ function App() {
             type="button"
             aria-current={page === id ? 'page' : undefined}
             onClick={() => setPage(id)}
-            className={`rounded px-4 py-2 ${page === id ? 'bg-blue-600 text-white' : 'bg-gray-100'}`}
+            className={`rounded px-4 py-2 ${page === id ? 'bg-sle-blue-strong text-white' : 'bg-sle-base text-sle-navy hover:bg-sle-info-bg'}`}
           >
             {label}
           </button>

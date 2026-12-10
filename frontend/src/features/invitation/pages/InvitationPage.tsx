@@ -76,8 +76,9 @@ export default function InvitationPage() {
             const invitation = await invitationService.create({ email: email.trim(), roleId: Number(roleId) })
             setInvitations(current => [invitation, ...current])
             setNewToken(invitation.token ?? '')
+            setCopied(false)
             setEmail('')
-            setNotice('Invitation created. Copy the token now; it will not be shown again.')
+            setNotice('Invitation created.')
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : 'Could not create the invitation.')
         } finally {
@@ -103,7 +104,7 @@ export default function InvitationPage() {
             setCopied(true)
             window.setTimeout(() => setCopied(false), 1800)
         } catch {
-            setError('Clipboard access is unavailable. Select and copy the token manually.')
+            setError('Clipboard access is unavailable. Allow clipboard access and try again.')
         }
     }
 
@@ -150,16 +151,18 @@ export default function InvitationPage() {
                     </div>
 
                     {error && <p role="alert" className="mb-4 border-l-4 border-red-600 bg-sle-error-bg px-4 py-3 text-sm text-red-800">{error}</p>}
-                    {notice && <p role="status" className="mb-4 border-l-4 border-sle-green-strong bg-sle-success-bg px-4 py-3 text-sm text-sle-green-strong">{notice}</p>}
+                    {notice && !newToken && <p role="status" className="mb-4 border-l-4 border-sle-green-strong bg-sle-success-bg px-4 py-3 text-sm text-sle-green-strong">{notice}</p>}
                     {newToken && <div className="mb-4 border border-sle-green/60 bg-white p-4">
-                        <div className="mb-2 flex items-center justify-between gap-3">
-                            <p className="text-sm font-semibold">New invitation token</p>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <p className="text-sm font-semibold">{notice || 'Invitation created.'}</p>
+                                <p className="mt-1 text-xs text-sle-navy/70">Copy the token to deliver it securely. It won’t be displayed.</p>
+                            </div>
                             <button type="button" onClick={() => void copyToken()} className="rounded border border-sle-blue px-3 py-1.5 text-sm font-semibold text-sle-blue-strong hover:bg-sle-info-bg">{copied ? 'Copied' : 'Copy token'}</button>
                         </div>
-                        <code className="block overflow-x-auto rounded bg-sle-base px-3 py-2 text-xs text-sle-navy">{newToken}</code>
                     </div>}
 
-                    <div className="overflow-x-auto border-y border-slate-200">
+                    <div className="overflow-x-auto border-y border-sle-navy/15">
                         <table className="w-full min-w-[38rem] text-left text-sm">
                             <thead className="bg-sle-info-bg text-xs uppercase tracking-wide text-sle-navy/70">
                                 <tr><th className="px-3 py-3 font-semibold">Email</th><th className="px-3 py-3 font-semibold">Role</th><th className="px-3 py-3 font-semibold">Expires</th><th className="px-3 py-3 font-semibold">Status</th><th className="px-3 py-3"><span className="sr-only">Actions</span></th></tr>
@@ -197,7 +200,7 @@ export default function InvitationPage() {
                                 {roles.map(role => <option key={role.id} value={role.id}>{role.name}</option>)}
                             </select>
                         </div>
-                        <p className="text-xs leading-5 text-sle-navy/60">Invitations expire after 7 days. The token is shown only once after creation.</p>
+                        <p className="text-xs leading-5 text-sle-navy/60">Invitations expire after 7 days. The token can be copied after creation and is never displayed.</p>
                         <button type="submit" disabled={saving || !roles.length} className="w-full rounded bg-sle-blue-strong px-4 py-2.5 text-sm font-semibold text-white hover:bg-sle-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sle-blue disabled:cursor-not-allowed disabled:opacity-50">
                             {saving ? 'Creating…' : 'Create invitation'}
                         </button>
