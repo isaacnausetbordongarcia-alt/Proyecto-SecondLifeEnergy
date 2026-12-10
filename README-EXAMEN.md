@@ -598,3 +598,165 @@ Abre Bruno → *Open Collection* → `backend/docs/bruno`. En las peticiones con
 2. **Comprueba que ese código existe igual** en `seed-permissions` (en este proyecto muchas entidades tienen nombres distintos: p. ej. la ruta usa `article-category:read` y el seeder `article_category:read`, o la ruta `user:read` y el seeder `users.read`; con esas **nadie** puede acceder, ni ADMIN, hasta que se igualen). Comprobado: **coinciden** `article`, `resource`, `question`, `answer`, `moderation`, `request-item`, `audit-log`, `article-resource`, `resource-tag`, `simulation-article`. **No coinciden** todas las demás (`user`, `role`, `permission`, `tag`, `simulation`, `invitation`, `request`, `article-category`, `article-review`, `article-image`, `kit-component`, `stock-movement`, `forum-category`, `simulation-resource`, `user-role`, `role-permission`).
 3. En el seeder 2.2 cambia `'article:read'` por ese código.
 4. Para el apartado 8 copia `findUpdatedAfter` / `getUpdatedAfter` / la ruta en ese módulo. Si la tabla no tiene `updated_at` (p. ej. `questions` solo tiene `created_at`), filtra por `createdAt` y dilo en el README.
+
+
+
+## Consulta de respuestas entre dos fechas con control de rol (BRUNO)
+
+### 1. Objetivo
+
+El objetivo de esta actividad es crear una nueva consulta en el backend que permita obtener los registros de la tabla `answers` cuya fecha de creación (`createdAt`) se encuentre comprendida entre dos fechas indicadas por el usuario.
+
+La consulta se realiza mediante una petición GET, pasando ambas fechas como parámetros directamente en la ruta del endpoint.
+
+Además, la consulta debe estar protegida mediante el rol correspondiente, de forma que solamente los usuarios autorizados puedan ejecutarla.
+
+### 2. Implementación en el controller
+
+En el archivo `answers.controller.ts` se añade un nuevo método llamado `getAnswersBetweenDates`.
+
+Este método obtiene las dos fechas mediante `req.params` y utiliza el operador `Op.between` de Sequelize para buscar las respuestas creadas dentro del intervalo indicado.
+
+```typescript
+import { Op } from 'sequelize';
+import Answer from '../models/answer.model';
+
+// Obtener respuestas creadas entre dos fechas
+export const getAnswersBetweenDates = async (req, res) => {
+    try {
+        const { startDate, endDate } = req.params;
+
+        const answers = await Answer.findAll({
+            where: {
+                createdAt: {
+                    [Op.between]: [
+                        new Date(startDate),
+                        new Date(endDate)
+                    ]
+                }
+            }
+        });
+
+        res.status(200).json(answers);
+
+    } catch (error) {
+        res.status(500).json({
+            message: 'Error al obtener las respuestas',
+            error
+        });
+    }
+};
+```
+
+**Explicación del código:**
+
+- `req.params`: permite obtener las fechas que se reciben desde la URL.
+- `startDate`: representa la fecha inicial.
+- `endDate`: representa la fecha final.
+- `Op.between`: operador de Sequelize que permite buscar registros dentro de un intervalo.
+- `createdAt`: campo de la tabla que almacena la fecha de creación de cada respuesta.
+- `findAll()`: obtiene todos los registros que cumplen las condiciones.
+- `res.status(200)`: devuelve los resultados correctamente.
+- `res.status(500)`: informa de un error interno si la consulta falla.
+
+### 3. Implementación de la ruta
+
+En el archivo `answers.routes.ts` se añade el nuevo endpoint.
+
+```typescript
+import { getAnswersBetweenDates } from '../controllers/answers.controller';
+
+router.get(
+    '/created-between/:startDate/:endDate',
+    getAnswersBetweenDates
+);
+```
+
+La ruta recibe dos parámetros:
+
+- `:startDate`: fecha desde la que comienza la búsqueda.
+- `:endDate`: fecha hasta la que se realiza la búsqueda.
+
+**Importante:** se debe aplicar el middleware de autenticación y autorización del rol correspondiente, siguiendo el mismo procedimiento que utilizan las demás rutas protegidas del proyecto.
+
+### 4. Prueba del endpoint con Bruno
+
+Para comprobar que funciona correctamente, se realiza una petición GET desde Bruno.
+
+**Ejemplo de petición:**
+
+```http
+GET http://localhost:3000/api/answers/created-between/2026-01-01/2026-12-01
+```
+
+En este ejemplo se solicitan todas las respuestas creadas entre el 1 de enero de 2026 y el 1 de diciembre de 2026.
+
+**Pasos para realizar la prueba:**
+
+1. Abrir Bruno.
+2. Seleccionar el método GET.
+3. Introducir la URL del endpoint con las dos fechas.
+4. Configurar la autenticación y el rol necesario.
+5. Ejecutar la petición.
+6. Comprobar que la respuesta contiene los registros correspondientes al intervalo seleccionado.
+
+### 5. Posibles errores
+
+Durante la implementación o las pruebas pueden aparecer algunos problemas:
+
+| Error | Posible solución |
+|---|---|
+| Error 404 Not Found | Comprobar que la ruta está correctamente declarada y que el router está registrado en el backend. |
+| Error 401 Unauthorized | Comprobar que se ha enviado correctamente el token de autenticación. |
+| Error 403 Forbidden | Comprobar que el usuario tiene el rol necesario para ejecutar la consulta. |
+| Error 500 Internal Server Error | Revisar el controller, el modelo y la conexión con la base de datos. |
+| No devuelve registros | Comprobar que existen respuestas dentro del intervalo de fechas seleccionado. |
+| Error al importar `Op` | Verificar que Sequelize está correctamente instalado y que el import es correcto. |
+| Resultados inesperados | Revisar el formato de las fechas y la zona horaria utilizada por la base de datos. |
+
+### 6. Ejemplos de uso
+
+**Ejemplo 1: Consultar respuestas durante enero.**
+
+```http
+GET /api/answers/created-between/2026-01-01/2026-01-31
+```
+
+Devuelve las respuestas creadas dentro del intervalo indicado.
+
+**Ejemplo 2: Consultar respuestas durante varios meses.**
+
+```http
+GET /api/answers/created-between/2026-03-01/2026-06-30
+```
+
+Devuelve las respuestas creadas entre marzo y junio.
+
+**Ejemplo 3: Consultar respuestas de un día concreto.**
+
+```http
+GET /api/answers/created-between/2026-05-15/2026-05-15
+```
+
+Permite consultar las respuestas creadas durante ese día, aunque para cubrir el día completo es necesario tener en cuenta las horas y la zona horaria.
+
+### 7. Captura de pantalla
+
+Una vez comprobado el funcionamiento del endpoint en Bruno, se guarda una captura de pantalla donde se pueda observar la petición GET, los parámetros de fecha y la respuesta obtenida.
+
+La captura debe guardarse en el siguiente directorio:
+
+```text
+backend/
+└── docs/
+    └── screenshots/
+        └── consulta-answers-fechas.png
+```
+
+Esta captura sirve como evidencia de que la consulta se ha implementado y probado correctamente.
+
+### 8. Resultado esperado
+
+Al finalizar la actividad, el backend dispone de un nuevo endpoint que permite consultar las respuestas de la tabla `answers` según su fecha de creación.
+
+La consulta recibe las fechas mediante parámetros de ruta, utiliza `Op.between` de Sequelize para filtrar los registros y mantiene el control de acceso mediante el rol correspondiente.
