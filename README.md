@@ -331,55 +331,83 @@ Roles definidos en `seed-roles`:
 | 4 | `GUEST` | Unregistered user |
 | 5 | `STUDENT` | Registered user by invitation |
 
-> En el documento de requisitos estos roles aparecen con otros nombres: `Teacher`/`Docente`/`Manager` → `TEACHER`, `Customer` → `CLIENT` y `Visitor` → `GUEST`. `STUDENT` no tiene columna propia en las tablas originales; ver la nota bajo las matrices.
+## Roles y permisos por épica
 
-Leyenda: ✅ permitido · ❌ denegado · ✅* permitido **solo sobre lo propio** (ver notas) · — sin definir en el documento.
+Roles: **Admin**, **Teacher**, **Client**, **Guest**, **Student**.
 
-### Usuarios y acceso
+Leyenda:
+- ✅ permitido · ❌ denegado · — no aplica al rol
+- `*` solo sobre contenido propio (o, en invitaciones, solo a sus propios alumnos)
 
+---
+
+ 
+## Épica 1: Infraestructura y arquitectura base
+ 
+**Responsable: Todos**
+ 
+| Recurso | Operación | Admin | Teacher | Client | Guest | Student |
+|---|---|:-:|:-:|:-:|:-:|:-:|
+| `UserRole` | read / create / update / delete | ✅ | ❌ | ❌ | ❌ | ❌ |
+| `RolePermission` | read / create / update / delete | ✅ | ❌ | ❌ | ❌ | ❌ |
+| `StockMovement` | read / create / update / delete | ✅ | ❌ | ❌ | ❌ | ❌ |
+ 
+---
+ 
+## Épica 2: Experiencia pública y navegación
+ 
+**Responsable: Isaac** (HU-03: Consultar catálogo y fichas)
+ 
+| Recurso | Operación | Admin | Teacher | Client | Guest | Student |
+|---|---|:-:|:-:|:-:|:-:|:-:|
+| `KitComponent` | read | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `KitComponent` | create / update | ✅ | ✅ | ❌ | ❌ | ❌ |
+| `KitComponent` | delete | ✅ | ❌ | ❌ | ❌ | ❌ |
+| `ArticleImage` | read | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `ArticleImage` | create / update / delete | ✅ | ❌ | ❌ | ❌ | ❌ |
+| `Article` | read | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `Article` | create | ✅ | ✅ | ✅ | ❌ | ❌ |
+| `Article` | update / delete | ✅ | ✅ | ❌ | ❌ | ❌ |
+| `ArticleCategory` | read | ✅ | ✅ | ✅ | — | — |
+| `ArticleCategory` | create / update / delete | ✅ | ✅* | ❌ | — | — |
+ 
+---
+ 
+## Épica 3: Solicitudes simuladas
+ 
+**Responsables: Sergio y Alberto** (HU-04: Preparar Mi solicitud · HU-05: Confirmar una solicitud ficticia)
+ 
+| Recurso | Operación | Admin | Teacher | Client | Guest | Student |
+|---|---|:-:|:-:|:-:|:-:|:-:|
+| `Simulation` | read / create / delete | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `Simulation` | payment (confirmar solicitud ficticia) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `RequestItem` | create | ✅ | ✅ | ✅ | — | — |
+| `RequestItem` | read / update / delete | ✅ | ✅ | ✅* | — | — |
+ 
+---
+ 
+## Épica 4: Gestión de usuarios y roles
+ 
+**Responsable: Sergio** (HU-06: Acceso, perfiles e invitaciones)
+ 
 | Recurso | Operación | Admin | Teacher | Client | Guest | Student |
 |---|---|:-:|:-:|:-:|:-:|:-:|
 | `User` | create / update / delete | ✅ | ❌ | ❌ | ❌ | ❌ |
 | `Role` | manage | ✅ | ❌ | ❌ | ❌ | ❌ |
 | `Permission` | manage | ✅ | ❌ | ❌ | ❌ | ❌ |
-| `UserRole` | read / create / update / delete | ✅ | ❌ | ❌ | ❌ | ❌ |
-| `RolePermission` | read / create / update / delete | ✅ | ❌ | ❌ | ❌ | ❌ |
-| `Invitation` | read | ✅ | ❌ ¹ | ❌ | ❌ | ❌ |
+| `Invitation` | read | ✅ | ❌ | ❌ | ❌ | ❌ |
 | `Invitation` | create | ✅ | ✅* | ❌ | ❌ | ❌ |
 | `Invitation` | update | ✅ | ❌ | ❌ | ❌ | ❌ |
 | `Invitation` | delete | ✅ | ✅* | ❌ | ❌ | ❌ |
 | `Invitation` | createTeacher | ✅ | ❌ | ❌ | ❌ | ❌ |
 | `Invitation` | createStudent | ✅ | ✅* | ❌ | ❌ | ❌ |
-
-¹ Las tablas del documento no coinciden: la tabla de la Épica 4 (HU-06) deja la lectura solo para administración, mientras que la de la Épica 1 y la de `Sergio` dan lectura también al docente. Aquí se aplica la Épica 4; confirmar con el equipo.
-
-### Catálogo y stock
-
-| Recurso | Operación | Admin | Teacher | Client | Guest | Student |
-|---|---|:-:|:-:|:-:|:-:|:-:|
-| `Article` | read | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `Article` | create | ✅ | ✅ | ✅ | ❌ | — |
-| `Article` | update / delete | ✅ | ✅ | ❌ | ❌ | ❌ |
-| `ArticleImage` | read | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `ArticleImage` | create / update / delete | ✅ | ❌ | ❌ | ❌ | ❌ |
-| `KitComponent` | read | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `KitComponent` | create / update | ✅ | ✅ | ❌ | ❌ | ❌ |
-| `KitComponent` | delete | ✅ | ❌ | ❌ | ❌ | ❌ |
-| `ArticleCategory` | read | ✅ | ✅ | ✅ | — | — |
-| `ArticleCategory` | create / update / delete | ✅ | ✅* | ❌ | — | — |
-| `ArticleReview` | read | ✅ | ✅ | ✅ | — | — |
-| `ArticleReview` | create / update / delete | ✅ | ✅* | ❌ | — | — |
-| `StockMovement` | read / create / update / delete | ✅ | ❌ | ❌ | ❌ | ❌ |
-
-### Solicitudes
-
-| Recurso | Operación | Admin | Teacher | Client | Guest | Student |
-|---|---|:-:|:-:|:-:|:-:|:-:|
-| `RequestItem` | read / update / delete | ✅ | ✅ | ✅* | — | — |
-| `RequestItem` | create | ✅ | ✅ | ✅ | — | — |
-
-### Recursos formativos
-
+ 
+---
+ 
+## Épica 5: Recursos educativos
+ 
+**Responsable: Alberto** (HU-07: Consultar recursos educativos)
+ 
 | Recurso | Operación | Admin | Teacher | Client | Guest | Student |
 |---|---|:-:|:-:|:-:|:-:|:-:|
 | `Resource` | read | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -392,63 +420,49 @@ Leyenda: ✅ permitido · ❌ denegado · ✅* permitido **solo sobre lo propio*
 | `ArticleResource` | read | ✅ | ✅ | ✅ | — | — |
 | `ArticleResource` | create | ✅ | ✅ | ❌ | — | — |
 | `ArticleResource` | update / delete | ✅ | ❌ | ❌ | — | — |
-
-### Simulaciones
-
+ 
+---
+ 
+## Épica 6: Comunidad y simuladores
+ 
+**Responsable: Haridian** (HU-09: Participar en foro controlado · HU-10: Utilizar simuladores educativos)
+ 
 | Recurso | Operación | Admin | Teacher | Client | Guest | Student |
 |---|---|:-:|:-:|:-:|:-:|:-:|
-| `Simulation` | read / create / delete | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `Simulation` | payment (confirmar solicitud ficticia) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `Question` | read / create | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `Question` | update / delete | ✅ | ✅ | ✅* | ✅* | ✅* |
+| `Answer` | read / create | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `Answer` | update / delete | ✅ | ✅ | ✅* | ✅* | ✅* |
+| `Moderation` | read / create / update / delete | ✅ | ❌ | ❌ | ❌ | ❌ |
+| `SimulationResource` | read | ✅ | ✅ | ✅ | — | — |
+| `SimulationResource` | create / update / delete | ✅ | ✅* | ❌ | — | — |
 | `SimulationArticle` | read | ✅ | ✅ | ✅ | — | — |
 | `SimulationArticle` | create | ✅ | ✅ | ❌ | — | — |
 | `SimulationArticle` | update / delete | ✅ | ❌ | ❌ | — | — |
-| `SimulationResource` | read | ✅ | ✅ | ✅ | — | — |
-| `SimulationResource` | create / update / delete | ✅ | ✅* | ❌ | — | — |
-
-### Foro y moderación
-
+ 
+---
+ 
+## Épica 7: Administración y comunicación
+ 
+**Responsable: todos** (HU-11: Administración y publicación de kits · HU-12: Contacto e información del proyecto)
+ 
 | Recurso | Operación | Admin | Teacher | Client | Guest | Student |
 |---|---|:-:|:-:|:-:|:-:|:-:|
-| `Question` | read | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `Question` | create | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `Question` | update / delete | ✅ | ✅ | ✅* | ✅* | ✅* |
-| `Answer` | read | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `Answer` | create | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `Answer` | update / delete | ✅ | ✅ | ✅* | ✅* | ✅* |
-| `Moderation` | read / create / update / delete | ✅ | ❌ | ❌ | ❌ | ❌ |
-
-### Auditoría
-
-| Recurso | Operación | Admin | Teacher | Client | Guest | Student |
-|---|---|:-:|:-:|:-:|:-:|:-:|
+| `ArticleReview` | read | ✅ | ✅ | ✅ | — | — |
+| `ArticleReview` | create / update / delete | ✅ | ✅* | ❌ | — | — |
 | `AuditLog` | read | ✅ | ❌ | ❌ | ❌ | ❌ |
 | `AuditLog` | create / update / delete | ❌ | ❌ | ❌ | ❌ | ❌ |
 
-> Los registros de auditoría los genera el sistema; nadie los crea, edita ni borra desde la API.
-
-### Notas sobre las restricciones `*`
-
+---
+### Restricciones `*`
+ 
 - **Invitaciones (docentes):** solo pueden invitar a sus propios alumnos (rol `STUDENT`), y solo crear y borrar sus propias invitaciones.
 - **Preguntas y respuestas (`CLIENT`, `GUEST` y `STUDENT`):** solo pueden actualizar o borrar sus propios comentarios.
 - **`RequestItem` (`CLIENT`):** solo puede leer, actualizar y borrar los ítems de sus propias solicitudes.
 - **`Resource` (docente):** gestiona solo sus propios contenidos; la administración gestiona todos sin alterar la autoría.
 - **`Tag` (`CLIENT`):** solo puede modificar o borrar las etiquetas que haya creado.
-- **Entidades marcadas con `*` en las tablas de `Haridian`** (`SimulationResource`, `ArticleCategory`, `ArticleReview`): el docente solo modifica o crea lo suyo.
-
-### Columna `STUDENT`
-
-El documento no define permisos propios para `STUDENT`. Se ha rellenado así:
-
-- Si `GUEST` puede hacer la acción (✅ o ✅*), `STUDENT` también, con la misma restricción.
-- Si `ADMIN` es el único con permiso, `STUDENT` queda en ❌.
-- En el resto de casos queda en — hasta definirlo. La HU-11 menciona que el alumnado autorizado crea borradores y los envía a revisión, pero no concreta permisos.
-
-### Orden de prioridad al construir `seed-role-permission`
-
-1. Tablas por épica del documento (HU-03, HU-04, HU-06, HU-07, HU-09, HU-10).
-2. Tablas por persona (`Isaac`, `Sergio`, `Alberto`, `Haridian`) para lo que las épicas no cubran.
-3. Lo no definido (—) se deniega por defecto hasta confirmarlo.
-
+- **`SimulationResource`, `ArticleCategory` y `ArticleReview` (docente):** solo modifica o crea lo suyo.
+ 
 ---
 
 ## Migraciones
