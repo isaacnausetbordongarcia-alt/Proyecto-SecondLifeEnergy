@@ -8,7 +8,8 @@ module.exports = {
       { id: 2, name: "TEACHER", description: "Manages students and educational resources" },
       { id: 3, name: "CLIENT", description: "Registered user" },
       { id: 4, name: "GUEST", description: "Unregistered user" },
-      { id: 5, name: "STUDENT", description: "Registered user by invitation" }
+      { id: 5, name: "STUDENT", description: "Registered user by invitation" },
+      { id: 6, name: "EXAMINATOR", description: "Provides technical support and assistance" }
     ]);
 
     // Ajustar el autoincremento en PostgreSQL

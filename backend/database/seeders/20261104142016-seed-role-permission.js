@@ -55,7 +55,7 @@ module.exports = {
       { role_id: 1, permission_id: 49 },
       { role_id: 1, permission_id: 50 },
       { role_id: 1, permission_id: 51 },
-      { role_Id: 1, permission_id: 52 },
+      { role_id: 1, permission_id: 52 },
       //article permissions
       { role_id: 1, permission_id: 53 },
       { role_id: 1, permission_id: 54 },
@@ -207,13 +207,13 @@ module.exports = {
       { role_id: 2, permission_id: 94 },
       { role_id: 2, permission_id: 95 },
       { role_id: 2, permission_id: 96 },
-      
+
       // article_review
       { role_id: 2, permission_id: 97 },
       { role_id: 2, permission_id: 98 },
       { role_id: 2, permission_id: 99 },
       { role_id: 2, permission_id: 100 },
- 
+
       // ===== Client (role_id: 3) =====
       // tags
       { role_id: 3, permission_id: 17 },
@@ -279,7 +279,7 @@ module.exports = {
       // article_review
       { role_id: 3, permission_id: 97 },
 
- 
+
       // ===== Guest (role_id: 4) =====
       // tags
       { role_id: 4, permission_id: 17 },
@@ -327,13 +327,13 @@ module.exports = {
 
       // simulation_resource
       { role_id: 4, permission_id: 89 },
-      
+
       // article_category
       { role_id: 4, permission_id: 93 },
 
       // article_review
       { role_id: 4, permission_id: 97 },
- 
+
       // ===== Student (role_id: 5) =====
       // tags
       { role_id: 5, permission_id: 17 },
@@ -398,7 +398,8 @@ module.exports = {
 
       // article_review
       { role_id: 5, permission_id: 97 },
-      
+      { role_id: 6, permission_id: 45 }// Invitation read permission for EXAMINATOR role
+
     ]);
   },
 

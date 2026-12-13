@@ -3,19 +3,27 @@ const path = require("node:path");
 const dotenv = require("dotenv");
 
 const ENV_FILES = {
-    development: ".env.develop.example",
+    development: ".env.develop",
     test: ".env.testing",
 };
 
-function getConfig(environment) {
-    let variables;
-
+function loadVariables(environment) {
     if (environment === "production") {
-        variables = process.env;
-    } else {
-        const envPath = path.resolve(__dirname, "..", ENV_FILES[environment]);
-        variables = dotenv.parse(fs.readFileSync(envPath));
+        return process.env;
     }
+
+    const envPath = path.resolve(__dirname, "..", ENV_FILES[environment]);
+
+    // Si el archivo existe lo usamos; si no, caemos a process.env
+    if (fs.existsSync(envPath)) {
+        return dotenv.parse(fs.readFileSync(envPath));
+    }
+    return process.env;
+}
+
+function getConfig(environment) {
+    const variables = loadVariables(environment);
+
     return {
         username: variables.DB_USER,
         password: variables.DB_PASSWORD ?? "1234",
@@ -29,7 +37,7 @@ function getConfig(environment) {
     };
 }
 
-module.exports ={
+module.exports = {
     development: getConfig("development"),
     test: getConfig("test"),
     production: getConfig("production"),

@@ -23,8 +23,8 @@ export async function apiFetch<T>(
         const body = await response.json().catch(() => null)
         const message = typeof body?.message === 'string' ? body.message : null
         throw new Error(response.status === 401 ?
-            'Incorrect username or password. Please sign in again.'
-            : message || `Could not complete the request (${response.status}).`);
+            'Usuario o contraseña incorrectos, o la sesión ha caducado. Vuelva a iniciar sesión.'
+            : message || `No se ha podido completar la solicitud (${response.status}).`);
     }
 
     const text = await response.text();

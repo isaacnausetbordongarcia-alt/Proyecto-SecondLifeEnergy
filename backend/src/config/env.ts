@@ -7,7 +7,7 @@ if (!["development", "test", "production"].includes(NODE_ENV)) {
 
 
 const ENV_FILES: Record<string, string> = {
-  development: ".env.develop.example",
+  development: ".env.develop",
   test: ".env.testing",
 };
 
