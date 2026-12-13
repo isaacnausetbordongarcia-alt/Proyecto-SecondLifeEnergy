@@ -1,28 +1,31 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { invitationService } from '../services/invitation'
-import type { Invitation } from '../types/invitation'
+import Button from '../../../components/ui/Button'
+import Icon from '../../../components/ui/Icon'
+import Notice from '../../../components/ui/Notice'
 import { roleService } from '../../user-role/services/user-role-services'
 import type { Role } from '../../user-role/types/user-role'
+import CreatedTokenNotice from '../components/CreatedTokenNotice'
+import InvitationForm from '../components/InvitationForm'
+import InvitationList from '../components/InvitationList'
+import InvitationStats from '../components/InvitationStats'
+import { invitationService } from '../services/invitation'
+import type { Invitation } from '../types/invitation'
+import { errorMessage, getStatus, type StatusFilter } from '../utils/invitationStatus'
 
-type StatusFilter = 'all' | 'pending' | 'used' | 'expired'
+type LoadResult = { ok: true; invitations: Invitation[]; roles: Role[] } | { ok: false; error: string }
 
-function getStatus(invitation: Invitation): Exclude<StatusFilter, 'all'> {
-    if (invitation.usedAt) return 'used'
-    return new Date(invitation.expiresAt).getTime() <= Date.now() ? 'expired' : 'pending'
+/** Pide invitaciones y roles a la API. No toca el estado de React: solo devuelve el resultado. */
+async function loadInvitationData(): Promise<LoadResult> {
+    try {
+        const [invitations, roles] = await Promise.all([invitationService.getAll(), roleService.getAll()])
+        return { ok: true, invitations, roles }
+    } catch (cause) {
+        return { ok: false, error: errorMessage(cause, 'No se han podido cargar las invitaciones.') }
+    }
 }
 
-function formatDate(value: string) {
-    return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(value))
-}
-
-const statusLabels = { pending: 'Pending', used: 'Accepted', expired: 'Expired' }
-const statusStyles = {
-    pending: 'bg-sle-success-bg text-sle-green-strong',
-    used: 'bg-sle-info-bg text-sle-blue-strong',
-    expired: 'bg-sle-warning-bg text-sle-navy',
-}
-
+/** Administración de invitaciones: resumen, lista con filtros y formulario para invitar. */
 export default function InvitationPage() {
     const [invitations, setInvitations] = useState<Invitation[]>([])
     const [roles, setRoles] = useState<Role[]>([])
@@ -37,24 +40,36 @@ export default function InvitationPage() {
     const [error, setError] = useState('')
     const [notice, setNotice] = useState('')
 
-    async function loadData() {
-        setError('')
-        try {
-            const [invitationData, roleData] = await Promise.all([
-                invitationService.getAll(),
-                roleService.getAll(),
-            ])
-            setInvitations(invitationData)
-            setRoles(roleData)
-            setRoleId(current => current || String(roleData[0]?.id ?? ''))
-        } catch (cause) {
-            setError(cause instanceof Error ? cause.message : 'Could not load invitations.')
-        } finally {
-            setLoading(false)
+    /** Guarda en el estado el resultado de `loadInvitationData`. */
+    function applyResult(result: LoadResult) {
+        if (result.ok) {
+            setInvitations(result.invitations)
+            setRoles(result.roles)
+            setRoleId(current => current || String(result.roles[0]?.id ?? ''))
+        } else {
+            setError(result.error)
         }
+        setLoading(false)
     }
 
-    useEffect(() => { void loadData() }, [])
+    // Carga inicial: `loading` ya empieza en true, así que el efecto solo espera la respuesta
+    // de la API y la guarda (si la página sigue abierta).
+    useEffect(() => {
+        let active = true
+        loadInvitationData().then(result => {
+            if (active) applyResult(result)
+        })
+        return () => {
+            active = false
+        }
+    }, [])
+
+    // Botón "Actualizar": al ser un evento, aquí sí se reinicia el estado antes de pedir los datos.
+    function refresh() {
+        setError('')
+        setLoading(true)
+        void loadInvitationData().then(applyResult)
+    }
 
     const roleNames = useMemo(() => new Map(roles.map(role => [role.id, role.name])), [roles])
     const counts = useMemo(() => invitations.reduce((result, invitation) => {
@@ -78,23 +93,24 @@ export default function InvitationPage() {
             setNewToken(invitation.token ?? '')
             setCopied(false)
             setEmail('')
-            setNotice('Invitation created.')
+            setNotice(`Invitación creada para ${invitation.email}.`)
         } catch (cause) {
-            setError(cause instanceof Error ? cause.message : 'Could not create the invitation.')
+            setError(errorMessage(cause, 'No se ha podido crear la invitación.'))
         } finally {
             setSaving(false)
         }
     }
 
     async function revokeInvitation(invitation: Invitation) {
-        if (!window.confirm(`Revoke the invitation for ${invitation.email}?`)) return
+        if (!window.confirm(`¿Revocar la invitación de ${invitation.email}? Ya no podrá usarla para crear su cuenta.`)) return
         setError('')
+        setNewToken('')
         try {
             await invitationService.remove(invitation.id)
             setInvitations(current => current.filter(item => item.id !== invitation.id))
-            setNotice(`Invitation for ${invitation.email} revoked.`)
+            setNotice(`Se ha revocado la invitación de ${invitation.email}.`)
         } catch (cause) {
-            setError(cause instanceof Error ? cause.message : 'Could not revoke the invitation.')
+            setError(errorMessage(cause, 'No se ha podido revocar la invitación.'))
         }
     }
 
@@ -104,109 +120,64 @@ export default function InvitationPage() {
             setCopied(true)
             window.setTimeout(() => setCopied(false), 1800)
         } catch {
-            setError('Clipboard access is unavailable. Allow clipboard access and try again.')
+            setError('No se ha podido acceder al portapapeles. Permita el acceso e inténtelo de nuevo.')
         }
     }
 
-    const inputClass = 'w-full rounded border border-sle-blue/50 bg-white px-3 py-2.5 text-sm text-sle-navy outline-none focus:border-sle-blue-strong focus:ring-2 focus:ring-sle-blue/20 disabled:bg-sle-base'
-
     return (
-        <main className="mx-auto min-h-screen max-w-6xl bg-sle-base px-4 pb-12 pt-8 font-sans text-sle-navy sm:px-6">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-sle-navy/15 pb-6">
-                <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-sle-green-strong">People access</p>
-                    <h1 className="font-display text-3xl font-semibold text-sle-navy">Invitations</h1>
-                    <p className="mt-2 max-w-xl text-sm text-sle-navy/70">Invite teammates, assign their starting role, and keep track of outstanding access.</p>
+        <div className="flex flex-col gap-6 lg:gap-8">
+            <header className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
+                <div className="flex flex-col gap-2">
+                    <p className="text-xs font-semibold tracking-[0.12em] text-ink-soft uppercase">Administración · Gestión de accesos</p>
+                    <h1 className="font-display text-3xl font-semibold text-ink lg:text-4xl">Invitaciones</h1>
+                    <p className="max-w-2xl text-sm leading-6 text-ink-soft">
+                        Registro de las invitaciones emitidas para acceder a la plataforma, con el rol asignado y su estado.
+                    </p>
                 </div>
-                <button type="button" onClick={() => void loadData()} disabled={loading} className="rounded border border-sle-blue bg-white px-3 py-2 text-sm font-semibold text-sle-blue-strong hover:bg-sle-info-bg disabled:opacity-60">
-                    Refresh
-                </button>
+                <Button variant="secondary" onClick={refresh} disabled={loading} className="h-10 shrink-0 rounded-md">
+                    <Icon name="refresh" size={16} className={loading ? 'motion-safe:animate-spin' : ''} />
+                    Actualizar
+                </Button>
+            </header>
+
+            <InvitationStats counts={counts} />
+
+            {error && <Notice tone="error" title="No se ha podido completar la operación">{error}</Notice>}
+            {newToken ? (
+                <CreatedTokenNotice message={notice || 'Invitación creada.'} copied={copied} onCopy={() => void copyToken()} />
+            ) : (
+                notice && (
+                    <p role="status" className="rounded-md border border-line border-l-4 border-l-brand-green-strong bg-surface px-4 py-3 text-sm text-ink">
+                        {notice}
+                    </p>
+                )
+            )}
+
+            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8">
+                <InvitationList
+                    invitations={filteredInvitations}
+                    total={invitations.length}
+                    counts={counts}
+                    loading={loading}
+                    query={query}
+                    filter={filter}
+                    roleName={id => roleNames.get(id) ?? `Rol ${id}`}
+                    onQueryChange={setQuery}
+                    onFilterChange={setFilter}
+                    onRevoke={invitation => void revokeInvitation(invitation)}
+                />
+                <div className="order-first lg:order-0">
+                    <InvitationForm
+                        email={email}
+                        roleId={roleId}
+                        roles={roles}
+                        saving={saving}
+                        onEmailChange={setEmail}
+                        onRoleChange={setRoleId}
+                        onSubmit={event => void createInvitation(event)}
+                    />
+                </div>
             </div>
-
-            <section aria-label="Invitation summary" className="mb-8 grid grid-cols-3 border-y border-sle-navy/15 py-4">
-                {([
-                    ['pending', 'Pending'], ['used', 'Accepted'], ['expired', 'Expired'],
-                ] as const).map(([key, label]) => (
-                    <div key={key} className="border-r border-sle-navy/15 px-3 first:pl-0 last:border-0 sm:px-6">
-                        <p className="text-xs font-medium uppercase tracking-wide text-sle-navy/60">{label}</p>
-                        <p className="mt-1 text-2xl font-semibold tabular-nums">{counts[key]}</p>
-                    </div>
-                ))}
-            </section>
-
-            <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
-                <section aria-labelledby="invitation-list-title" className="min-w-0">
-                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                        <h2 id="invitation-list-title" className="font-display text-lg font-semibold">All invitations</h2>
-                        <label className="sr-only" htmlFor="invitation-search">Search by email</label>
-                        <input id="invitation-search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search email" className="w-full max-w-xs rounded border border-sle-blue/50 bg-white px-3 py-2 text-sm outline-none focus:border-sle-blue-strong focus:ring-2 focus:ring-sle-blue/20" />
-                    </div>
-
-                    <div className="mb-3 flex gap-1 border-b border-sle-navy/15" aria-label="Filter invitations">
-                        {(['all', 'pending', 'used', 'expired'] as const).map(status => (
-                            <button key={status} type="button" onClick={() => setFilter(status)} aria-pressed={filter === status} className={`border-b-2 px-3 py-2 text-sm capitalize ${filter === status ? 'border-sle-blue-strong font-semibold text-sle-blue-strong' : 'border-transparent text-sle-navy/70 hover:text-sle-navy'}`}>
-                                {status === 'all' ? 'All' : statusLabels[status]}
-                            </button>
-                        ))}
-                    </div>
-
-                    {error && <p role="alert" className="mb-4 border-l-4 border-red-600 bg-sle-error-bg px-4 py-3 text-sm text-red-800">{error}</p>}
-                    {notice && !newToken && <p role="status" className="mb-4 border-l-4 border-sle-green-strong bg-sle-success-bg px-4 py-3 text-sm text-sle-green-strong">{notice}</p>}
-                    {newToken && <div className="mb-4 border border-sle-green/60 bg-white p-4">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <p className="text-sm font-semibold">{notice || 'Invitation created.'}</p>
-                                <p className="mt-1 text-xs text-sle-navy/70">Copy the token to deliver it securely. It won’t be displayed.</p>
-                            </div>
-                            <button type="button" onClick={() => void copyToken()} className="rounded border border-sle-blue px-3 py-1.5 text-sm font-semibold text-sle-blue-strong hover:bg-sle-info-bg">{copied ? 'Copied' : 'Copy token'}</button>
-                        </div>
-                    </div>}
-
-                    <div className="overflow-x-auto border-y border-sle-navy/15">
-                        <table className="w-full min-w-[38rem] text-left text-sm">
-                            <thead className="bg-sle-info-bg text-xs uppercase tracking-wide text-sle-navy/70">
-                                <tr><th className="px-3 py-3 font-semibold">Email</th><th className="px-3 py-3 font-semibold">Role</th><th className="px-3 py-3 font-semibold">Expires</th><th className="px-3 py-3 font-semibold">Status</th><th className="px-3 py-3"><span className="sr-only">Actions</span></th></tr>
-                            </thead>
-                            <tbody className="divide-y divide-sle-navy/10">
-                                {loading ? <tr><td colSpan={5} className="px-3 py-10 text-center text-sle-navy/60">Loading invitations…</td></tr>
-                                    : filteredInvitations.length === 0 ? <tr><td colSpan={5} className="px-3 py-10 text-center text-sle-navy/60">{invitations.length ? 'No invitations match this filter.' : 'No invitations yet. Create one to get started.'}</td></tr>
-                                        : filteredInvitations.map(invitation => {
-                                            const status = getStatus(invitation)
-                                            return <tr key={invitation.id} className="hover:bg-sle-info-bg/50">
-                                                <td className="px-3 py-4 font-medium">{invitation.email}</td>
-                                                <td className="px-3 py-4 text-sle-navy/70">{roleNames.get(invitation.roleId) ?? `Role ${invitation.roleId}`}</td>
-                                                <td className="px-3 py-4 text-sle-navy/70">{formatDate(invitation.expiresAt)}</td>
-                                                <td className="px-3 py-4"><span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[status]}`}>{statusLabels[status]}</span></td>
-                                                <td className="px-3 py-4 text-right">{status === 'pending' && <button type="button" onClick={() => void revokeInvitation(invitation)} className="text-sm font-semibold text-red-700 underline decoration-transparent underline-offset-2 hover:decoration-current">Revoke</button>}</td>
-                                            </tr>
-                                        })}
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <aside className="border-t-2 border-sle-blue-strong pt-4 lg:border-t-0 lg:border-l lg:border-sle-navy/15 lg:pl-6">
-                    <h2 className="font-display text-lg font-semibold">Invite someone</h2>
-                    <p className="mb-5 mt-1 text-sm text-sle-navy/70">Create an invitation and choose the role they’ll receive.</p>
-                    <form onSubmit={createInvitation} className="space-y-4" aria-busy={saving}>
-                        <div>
-                            <label htmlFor="invite-email" className="mb-1.5 block text-sm font-medium">Email address</label>
-                            <input id="invite-email" name="email" type="email" autoComplete="email" required maxLength={150} value={email} onChange={event => setEmail(event.target.value)} disabled={saving} placeholder="name@example.com" className={inputClass} />
-                        </div>
-                        <div>
-                            <label htmlFor="invite-role" className="mb-1.5 block text-sm font-medium">Starting role</label>
-                            <select id="invite-role" value={roleId} onChange={event => setRoleId(event.target.value)} required disabled={saving || roles.length === 0} className={inputClass}>
-                                {roles.length === 0 && <option value="">No roles available</option>}
-                                {roles.map(role => <option key={role.id} value={role.id}>{role.name}</option>)}
-                            </select>
-                        </div>
-                        <p className="text-xs leading-5 text-sle-navy/60">Invitations expire after 7 days. The token can be copied after creation and is never displayed.</p>
-                        <button type="submit" disabled={saving || !roles.length} className="w-full rounded bg-sle-blue-strong px-4 py-2.5 text-sm font-semibold text-white hover:bg-sle-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sle-blue disabled:cursor-not-allowed disabled:opacity-50">
-                            {saving ? 'Creating…' : 'Create invitation'}
-                        </button>
-                    </form>
-                </aside>
-            </div>
-        </main>
+        </div>
     )
 }
