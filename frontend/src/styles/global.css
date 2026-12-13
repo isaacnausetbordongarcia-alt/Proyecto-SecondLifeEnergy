@@ -19,3 +19,20 @@
 body {
 	font-family: var(--font-sans);
 }
+
+/* Tokens adicionales del diseño del foro */
+@theme {
+	--color-sle-surface: #ffffff;
+	--color-sle-border: #d9e3e8;
+	--color-sle-border-subtle: #e4ecef;
+	--color-sle-text: #1d2a40;
+	--color-sle-text-secondary: #4a5b6e;
+	--color-sle-info-title: #1d5568;
+	--color-sle-info-text: #173f50;
+	--color-sle-ink-support: #c3cfda;
+}
+
+:focus-visible {
+	outline: 2px solid var(--color-sle-blue-strong);
+	outline-offset: 2px;
+}
