@@ -2,10 +2,13 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { ROUTES } from './config/routes'
 import LoginPage from './features/auth/pages/LoginPage'
 import CatalogPage from './features/catalog/pages/CatalogPage'
+import ContactPage from './features/contact/pages/ContactPage'
+import ForumPage from './features/forum/pages/ForumPage'
 import HomePage from './features/home/pages/HomePage'
 import InvitationPage from './features/invitation/pages/InvitationPage'
 import LibraryPage from './features/library/pages/LibraryPage'
 import PlaceholderPage from './features/placeholder/pages/PlaceholderPage'
+import SimulatorsPage from './features/simulators/pages/SimulatorsPage'
 import AdminLayout from './layouts/AdminLayout'
 import PublicLayout from './layouts/PublicLayout'
 
@@ -17,18 +20,9 @@ export const router = createBrowserRouter([
             { path: ROUTES.home, element: <HomePage /> },
             { path: ROUTES.catalog, element: <CatalogPage /> },
             { path: ROUTES.resources, element: <LibraryPage /> },
-            {
-                path: ROUTES.simulators,
-                element: <PlaceholderPage title="Simuladores" icon="cpu" tone="amber" description="Práctica de circuitos con CircuitJS1 (Falstad) y Wokwi en sus sitios externos." />,
-            },
-            {
-                path: ROUTES.forum,
-                element: <PlaceholderPage title="Foro" icon="chat" tone="navy" description="Preguntas y respuestas de la comunidad. Para abrir un hilo o responder se requerirá una cuenta invitada." />,
-            },
-            {
-                path: ROUTES.project,
-                element: <PlaceholderPage title="Proyecto y contacto" icon="clipboard" tone="slate" description="Información del proyecto Second Life Energy y un formulario para enviar consultas al equipo." />,
-            },
+            { path: ROUTES.simulators, element: <SimulatorsPage /> },
+            { path: ROUTES.forum, element: <ForumPage /> },
+            { path: ROUTES.project, element: <ContactPage /> },
             { path: ROUTES.help, element: <PlaceholderPage title="Ayuda" icon="info" description="Respuestas a las dudas más habituales sobre el uso de la plataforma." /> },
             { path: ROUTES.privacy, element: <PlaceholderPage title="Privacidad" icon="shield" description="Cómo se tratan los datos personales en Second Life Energy." /> },
             { path: ROUTES.terms, element: <PlaceholderPage title="Términos de uso" icon="file" description="Condiciones de uso de la plataforma y de sus contenidos." /> },
