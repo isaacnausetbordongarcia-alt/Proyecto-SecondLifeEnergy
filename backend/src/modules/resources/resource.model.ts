@@ -26,7 +26,7 @@ Resource.init(
         authorId: {
             type: DataTypes.INTEGER.UNSIGNED,
             allowNull: false,
-            references: { model: "Authors", key: "id" },
+            references: { model: "users", key: "id" },
             onDelete: "CASCADE",
         },
         title: {

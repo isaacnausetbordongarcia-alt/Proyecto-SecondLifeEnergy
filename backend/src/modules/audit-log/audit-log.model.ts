@@ -29,7 +29,7 @@ AuditLog.init(
         userId: {
             type: DataTypes.INTEGER.UNSIGNED,
             allowNull: false,
-            references: { model: "Users", key: "id" },
+            references: { model: "users", key: "id" },
         },
         entity: {
             type: DataTypes.STRING,

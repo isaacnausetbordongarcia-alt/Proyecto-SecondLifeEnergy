@@ -55,7 +55,7 @@ Simulation.init(
     },
     {
         sequelize,
-        tableName: "Simulations",
+        tableName: "simulations",
         timestamps: false,
     }
 );
