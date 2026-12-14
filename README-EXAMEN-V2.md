@@ -1976,201 +1976,361 @@ mkdir -p backend/docs/screenshots
 
 
 
+# Chuleta anti-errores · Examen UT2 Sprint 2
 
+Para abrir al lado del examen (en VS Code: `Ctrl+Shift+V` para la vista previa).
 
+> **Regla de oro: no toques nada hasta haber leído el error entero.**
 
-Chuleta anti-errores · Examen UT2 Sprint 2
-Para Hari. Ábrela o imprímela al lado del examen. Regla de oro: no toques nada hasta haber leído el error entero.
-1. Protocolo (lo primero siempre)
-1.  Respira 10 segundos. No toques nada.
-2.  Lee el error entero y busca la línea con ERROR. El ROLLBACK NO es la causa, es la consecuencia: la causa es el ERROR de justo antes o después.
-3.  Clasifica el error: datos (ids, filas, claves duplicadas), nombres (tabla o columna mal escrita) o configuración (.env, token, puerto).
-4.  Cambia UNA sola cosa y vuelve a probar. Nunca dos a la vez.
-5.  A los 10 minutos sin avanzar: plan B (sección 9) y pasa al siguiente apartado.
-Si falla...
-El error real está en...
-Bruno (500)
-la terminal donde corre npm run dev
-Un seeder
-la terminal donde lanzaste sequelize-cli (línea ERROR)
-Una consulta SQL
-el panel Messages de pgAdmin, abajo
-2. Checklist de arranque (haz esto ANTES del apartado 1)
-1.  git checkout sprint-2 y luego git checkout -b examen-TUNOMBRE.
-2.  Pon los DOS ficheros de entorno iguales: backend/.env.develop (lo lee sequelize-cli) y backend/.env.develop.example (lo lee la API). Contenido: DB_NAME=examen, DB_USER=postgres, DB_PASSWORD=examen, DB_HOST=localhost, DB_PORT=5432, PORT=3000, JWT_SECRET=cualquier_texto_largo, JWT_EXPIRES_IN=1h.
-3.  Cambia tableName a minúsculas en los 8 modelos (guía, punto 0.4).
-4.  Dentro de backend: npm install, npm run db:migrate, npm run db:seed, npm run dev.
-5.  Debe salir Connection to postgres established (examen). y Server working on http://localhost:3000.
-6.  Prueba de humo: login de ADMIN en Bruno y GET /api/articles con su token. Debe dar 200 con lista. Si esto no va, NO sigas: arréglalo ahora, porque todo lo demás depende de esto.
-3. Errores de arranque y entorno
-E1 · JWT_SECRET not configured (500 al registrar o hacer login)
-• Causa: falta JWT_SECRET en el fichero que lee la API.
-• Arreglo: abre backend/.env.develop.example, añade JWT_SECRET=texto_largo y JWT_EXPIRES_IN=1h. Para el servidor con Ctrl+C y arráncalo otra vez con npm run dev (los .env no se recargan solos).
-E2 · EADDRINUSE: address already in use :::3000, o Bruno devuelve una página HTML 404
-• Causa: otro programa (o tu propio servidor abierto en otra terminal) ocupa el puerto 3000.
-• Arreglo: cierra las demás terminales con npm run dev (Ctrl+C). Si sigue, cambia PORT=3001 en el .env de la API y usa ese puerto en las URLs de Bruno. Acuérdate de dejarlos coherentes.
-E3 · password authentication failed for user postgres
-• Causa: DB_PASSWORD mal escrita.
-• Arreglo: debe ser examen en los DOS ficheros .env. Reinicia el servidor.
-E4 · database examen does not exist
-• Causa: DB_NAME mal escrito o la BD no está creada.
-• Arreglo: en pgAdmin mira si existe examen dentro de Databases. Si no, clic derecho en Databases → Create → Database → nombre examen. Si existe, revisa el nombre en los dos .env.
-E5 · ECONNREFUSED 127.0.0.1:5432 o SequelizeConnectionError
-• Causa: Postgres no está arrancado, o el puerto/host del .env es incorrecto.
-• Arreglo: comprueba que pgAdmin conecta con el servidor. Si no, arranca el servicio de PostgreSQL. Revisa DB_HOST=localhost y DB_PORT=5432. Si el error sale en los seeders, revisa .env.develop; si sale en la API, .env.develop.example.
-E6 · Cannot find module ... o Missing script: db:seed
-• Causa: estás en la carpeta equivocada o falta npm install.
-• Arreglo: entra en backend (cd backend) y ejecuta npm install. Los scripts db:* solo existen dentro de backend.
-E7 · relation Articles does not exist (GET /api/articles da 500)
-• Causa: tableName en mayúsculas en el modelo.
-• Arreglo: en article.model.ts pon tableName: 'articles' (y el resto de los 8 modelos, ver guía 0.4). Guarda y reinicia el servidor.
-E8 · Cambié algo y sigue igual
-• Causa casi segura: el servidor no se reinició o cambiaste el .env equivocado.
-• Arreglo: Ctrl+C y npm run dev. Comprueba que editas el fichero correcto (API = .env.develop.example, seeders = .env.develop).
-4. Errores de seeders
-S1 · duplicate key value violates unique constraint roles_pkey (o users_pkey) y la fila NO existe
-• Causa: los seeders originales metieron ids a mano (1 a 5) y la secuencia de Postgres sigue en 1. Al insertar sin id, Postgres intenta el 1 y choca. pkey significa que el problema es el id, no el nombre.
-• Cómo confirmarlo: en pgAdmin SELECT last_value FROM roles_id_seq; y SELECT MAX(id) FROM roles;. Si last_value es menor que MAX(id), es esto. Si no encuentras la secuencia: SELECT pg_get_serial_sequence('roles','id');.
-• Arreglo A: SELECT setval('roles_id_seq', (SELECT MAX(id) FROM roles)); y relanza el seeder.
-• Arreglo B: pon el id a mano en el seeder, por ejemplo id: 6 (uno libre: mira antes SELECT * FROM roles;).
-• Si es en users_pkey al registrar en Bruno: mismo arreglo con users_id_seq.
-S2 · duplicate key porque el seeder YA se ejecutó
-• Causa: lanzaste dos veces el mismo seeder, o hiciste db:seed entero cuando ya estaban los demás.
-• Cómo confirmarlo: SELECT * FROM roles; y mira si EXAMINER ya está.
-• Arreglo: si ya está bien creado, no hagas nada y sigue. Si quedó a medias, borra solo lo tuyo (DELETE FROM role_permissions WHERE role_id = (SELECT id FROM roles WHERE name = 'EXAMINER'); y luego DELETE FROM roles WHERE name = 'EXAMINER';) y relanza SOLO tus seeders con --seed.
-S3 · violates foreign key constraint
-• Causa: usas un id que todavía no existe (como el role 78 de la recuperación) o el seeder corre antes que el que crea ese dato. Los seeders se ejecutan por orden alfabético del nombre, o sea por fecha.
-• Arreglo: el nombre del seeder que depende de otro debe tener una fecha posterior (rol 20261125100000, permiso 20261125100100). Si hace falta, renombra el fichero. Comprueba que el id existe: SELECT * FROM roles; y SELECT * FROM permissions WHERE code = 'article:read';.
-S4 · column X of relation Y does not exist
-• Causa: nombre de columna mal escrito (roleId en vez de role_id, etc.).
-• Arreglo: mira las columnas reales: SELECT column_name FROM information_schema.columns WHERE table_name = 'role_permissions'; y copia los nombres tal cual. Mira también los seeders existentes como modelo.
-S5 · null value in column X violates not-null constraint
-• Causa: falta un campo obligatorio en el insert.
-• Arreglo: añade esa columna al objeto (fechas: new Date()). Fíjate en qué campos llevan los seeders que ya existen en la misma tabla (por ejemplo assigned_at en user_roles).
-S6 · Falta el rol EXAMINER o el permiso article:read
-• Causa: el seeder del permiso corrió antes que el del rol, o el rol no se creó, o el código del permiso no existe.
-• Arreglo: SELECT * FROM roles WHERE name = 'EXAMINER'; y SELECT * FROM permissions WHERE code = 'article:read';. Si falta el rol, lanza primero el seeder del rol. Si el permiso tiene otro nombre, usa el código exacto que ves en la tabla. Versión rápida: role_id: 6, permission_id: 53 si lo has comprobado en seed-permissions.
-S7 · Dice migrated pero no veo nada en pgAdmin
-• Causa: estás mirando otra base de datos, o .env.develop apunta a otra BD.
-• Arreglo: en pgAdmin lanza SELECT current_database(); y comprueba que es examen. Revisa DB_NAME en .env.develop. Refresca el árbol de pgAdmin (clic derecho → Refresh).
-S8 · No seeders found o no encuentra el fichero
-• Causa: carpeta equivocada o nombre mal escrito.
-• Arreglo: lanza el comando desde backend/database, con el nombre exacto incluida la extensión: npx sequelize-cli db:seed --seed 20261125100000-seed-examiner-role.js. Copia el nombre del fichero del explorador de VS Code.
-S9 · SyntaxError o Unexpected token en el seeder
-• Causa: falta una coma, una llave o un paréntesis.
-• Arreglo: VS Code subraya en rojo el sitio. Compara con la plantilla de la guía. Los seeders son CommonJS: module.exports = { async up(...) {...}, async down(...) {...} };.
-S10 · Edité un seeder viejo y ahora todo falla
-• Causa: al volver a lanzar db:seed se ejecutan todos otra vez y chocan con lo ya insertado. Por eso ves duplicate key aunque lo tuyo no esté duplicado.
-• Arreglo: no edites nunca seeders viejos; crea uno nuevo con fecha posterior. Si ya lo hiciste, deja el seeder viejo como estaba y usa el plan nuclear (sección 10).
-5. Errores en pgAdmin / SQL
-P1 · current transaction is aborted, commands ignored until end of transaction block
-• Causa: una consulta anterior falló y Postgres ignora las siguientes.
-• Arreglo: ejecuta solo ROLLBACK; y lanza tus consultas de una en una.
-P2 · El UPDATE user_roles dice 0 rows affected
-• Causa: el usuario no existe (no lo registraste) o el email está mal escrito.
-• Arreglo: SELECT * FROM users;. Si no está examen@examen.es, regístralo primero en Bruno. Luego repite el UPDATE y comprueba con el SELECT de la guía que sale EXAMINER.
-P3 · more than one row returned by a subquery
-• Causa: hay dos roles EXAMINER (seeder lanzado dos veces) o dos usuarios con ese email.
-• Arreglo: SELECT * FROM roles;. Deja solo un EXAMINER borrando el duplicado (primero sus filas de role_permissions).
-P4 · Lanzo la consulta y no pasa nada raro, pero los datos no cambian
-• Causa: la consulta se ejecutó en otra BD.
-• Arreglo: clic derecho sobre la BD examen → Query Tool (no sobre postgres). Comprueba con SELECT current_database();.
-6. Errores en Bruno
-B1 · Register da 500
+## Índice
+
+1. [Protocolo](#1-protocolo-lo-primero-siempre)
+2. [Checklist de arranque](#2-checklist-de-arranque-haz-esto-antes-del-apartado-1)
+3. [Errores de arranque y entorno (E1–E8)](#3-errores-de-arranque-y-entorno)
+4. [Errores de seeders (S1–S10)](#4-errores-de-seeders)
+5. [Errores en pgAdmin / SQL (P1–P4)](#5-errores-en-pgadmin--sql)
+6. [Errores en Bruno (B1–B9)](#6-errores-en-bruno)
+7. [Errores del apartado 8 (Q1–Q5)](#7-errores-del-apartado-8-consulta-por-fecha)
+8. [Git, README y pantallazos](#8-git-readme-y-pantallazos)
+9. [Plan B por apartado](#9-plan-b-por-apartado-si-te-atascas-más-de-10-minutos)
+10. [Plan nuclear](#10-plan-nuclear-3-minutos-cuando-todo-está-hecho-un-lío)
+11. [Checklist final](#11-checklist-final-antes-de-entregar)
+
+---
+
+## 1. Protocolo (lo primero siempre)
+
+1. Respira 10 segundos. No toques nada.
+2. Lee el error entero y busca la línea con `ERROR`. El `ROLLBACK` **no** es la causa, es la consecuencia: la causa es el `ERROR` de justo antes o después.
+3. Clasifica el error: **datos** (ids, filas, claves duplicadas), **nombres** (tabla o columna mal escrita) o **configuración** (.env, token, puerto).
+4. Cambia **una sola cosa** y vuelve a probar. Nunca dos a la vez.
+5. A los 10 minutos sin avanzar: plan B ([sección 9](#9-plan-b-por-apartado-si-te-atascas-más-de-10-minutos)) y pasa al siguiente apartado.
+
+| Si falla... | El error real está en... |
+|---|---|
+| Bruno (500) | la terminal donde corre `npm run dev` |
+| Un seeder | la terminal donde lanzaste sequelize-cli (línea `ERROR`) |
+| Una consulta SQL | el panel *Messages* de pgAdmin, abajo |
+
+---
+
+## 2. Checklist de arranque (haz esto ANTES del apartado 1)
+
+1. `git checkout sprint-2` y luego `git checkout -b examen-TUNOMBRE`.
+2. Pon los **DOS** ficheros de entorno iguales:
+   - `backend/.env.develop` → lo lee sequelize-cli (migraciones y seeders).
+   - `backend/.env.develop.example` → lo lee la API (`npm run dev`).
+
+   ```env
+   NODE_ENV = development
+   JWT_SECRET=cualquier_texto_largo
+   JWT_EXPIRES_IN=1h
+   PORT= 3000
+   API_URL = http://localhost:3000
+   DB_DIALECT = postgres
+   DB_HOST = localhost
+   DB_PORT = 5432
+   DB_NAME = examen
+   DB_USER = postgres
+   DB_PASSWORD = examen
+   ```
+3. Cambia `tableName` a minúsculas en los 8 modelos (guía, punto 0.4).
+4. Dentro de `backend`:
+   ```bash
+   npm install
+   npm run db:migrate
+   npm run db:seed
+   npm run dev
+   ```
+5. Debe salir:
+   ```
+   Connection to postgres established (examen).
+   Server working on http://localhost:3000
+   ```
+6. **Prueba de humo:** login de ADMIN en Bruno y `GET /api/articles` con su token. Debe dar **200** con lista. Si esto no va, **NO sigas**: arréglalo ahora, porque todo lo demás depende de esto.
+
+---
+
+## 3. Errores de arranque y entorno
+
+### E1 · `JWT_SECRET not configured` (500 al registrar o hacer login)
+- **Causa:** falta `JWT_SECRET` en el fichero que lee la API.
+- **Arreglo:** abre `backend/.env.develop.example`, añade `JWT_SECRET=texto_largo` y `JWT_EXPIRES_IN=1h`. Para el servidor (`Ctrl+C`) y arráncalo otra vez con `npm run dev` (los .env no se recargan solos).
+
+### E2 · `EADDRINUSE: address already in use :::3000`, o Bruno devuelve una página HTML 404
+- **Causa:** otro programa (o tu propio servidor abierto en otra terminal) ocupa el puerto 3000.
+- **Arreglo:** cierra las demás terminales que tengan `npm run dev` abierto (`Ctrl+C`). Si sigue, cambia `PORT=3001` en el .env de la API y usa ese puerto en las URLs de Bruno. Deja todo coherente.
+
+### E3 · `password authentication failed for user "postgres"`
+- **Causa:** `DB_PASSWORD` mal escrita.
+- **Arreglo:** debe ser `examen` en los **dos** ficheros .env. Reinicia el servidor.
+
+### E4 · `database "examen" does not exist`
+- **Causa:** `DB_NAME` mal escrito o la BD no está creada.
+- **Arreglo:** en pgAdmin mira si existe `examen` dentro de *Databases*. Si no, clic derecho en *Databases* → Create → Database → nombre `examen`. Si existe, revisa el nombre en los dos .env.
+
+### E5 · `ECONNREFUSED 127.0.0.1:5432` o `SequelizeConnectionError`
+- **Causa:** Postgres no está arrancado, o el puerto/host del .env es incorrecto.
+- **Arreglo:** comprueba que pgAdmin conecta con el servidor. Si no, arranca el servicio de PostgreSQL. Revisa `DB_HOST=localhost` y `DB_PORT=5432`. Si el error sale en los seeders, revisa `.env.develop`; si sale en la API, `.env.develop.example`.
+
+### E6 · `Cannot find module ...` o `Missing script: db:seed`
+- **Causa:** estás en la carpeta equivocada o falta `npm install`.
+- **Arreglo:** entra en `backend` (`cd backend`) y ejecuta `npm install`. Los scripts `db:*` solo existen dentro de `backend`.
+
+### E7 · `relation "Articles" does not exist` (GET /api/articles da 500)
+- **Causa:** `tableName` en mayúsculas en el modelo.
+- **Arreglo:** en `article.model.ts` pon `tableName: "articles"` (y el resto de los 8 modelos, ver guía 0.4). Guarda y reinicia el servidor.
+
+### E8 · Cambié algo y sigue igual
+- **Causa casi segura:** el servidor no se reinició o cambiaste el .env equivocado.
+- **Arreglo:** `Ctrl+C` y `npm run dev`. Comprueba que editas el fichero correcto (API = `.env.develop.example`, seeders = `.env.develop`).
+
+---
+
+## 4. Errores de seeders
+
+### S1 · `duplicate key value violates unique constraint "roles_pkey"` (o `users_pkey`) y la fila NO existe
+- **Causa:** los seeders originales metieron ids a mano (1 a 5) y la secuencia de Postgres sigue en 1. Al insertar sin `id`, Postgres intenta el 1 y choca. `pkey` significa que el problema es el **id**, no el nombre.
+- **Cómo confirmarlo** (pgAdmin):
+  ```sql
+  SELECT last_value FROM roles_id_seq;
+  SELECT MAX(id) FROM roles;
+  ```
+  Si `last_value` es menor que `MAX(id)`, es esto. Si no encuentras la secuencia: `SELECT pg_get_serial_sequence('roles','id');`
+- **Arreglo A:**
+  ```sql
+  SELECT setval('roles_id_seq', (SELECT MAX(id) FROM roles));
+  ```
+  y relanza el seeder.
+- **Arreglo B:** pon el id a mano en el seeder, por ejemplo `id: 6` (uno libre: mira antes `SELECT * FROM roles;`).
+- Si es en `users_pkey` al registrar en Bruno: mismo arreglo con `users_id_seq`.
+
+### S2 · `duplicate key` porque el seeder YA se ejecutó
+- **Causa:** lanzaste dos veces el mismo seeder, o hiciste `db:seed` entero cuando ya estaban los demás.
+- **Cómo confirmarlo:** `SELECT * FROM roles;` y mira si EXAMINER ya está.
+- **Arreglo:** si ya está bien creado, no hagas nada y sigue. Si quedó a medias, borra solo lo tuyo y relanza **solo** tus seeders con `--seed`:
+  ```sql
+  DELETE FROM role_permissions WHERE role_id = (SELECT id FROM roles WHERE name = 'EXAMINER');
+  DELETE FROM roles WHERE name = 'EXAMINER';
+  ```
+
+### S3 · `violates foreign key constraint`
+- **Causa:** usas un id que todavía no existe (como el role 78 de la recuperación) o el seeder corre antes que el que crea ese dato. Los seeders se ejecutan por **orden alfabético del nombre**, o sea por fecha.
+- **Arreglo:** el seeder que depende de otro debe tener una fecha **posterior** (rol `20261125100000`, permiso `20261125100100`). Si hace falta, renombra el fichero. Comprueba que el id existe:
+  ```sql
+  SELECT * FROM roles;
+  SELECT * FROM permissions WHERE code = 'article:read';
+  ```
+
+### S4 · `column "X" of relation "Y" does not exist`
+- **Causa:** nombre de columna mal escrito (`roleId` en vez de `role_id`, etc.).
+- **Arreglo:** mira las columnas reales y cópialas tal cual:
+  ```sql
+  SELECT column_name FROM information_schema.columns WHERE table_name = 'role_permissions';
+  ```
+  Mira también los seeders que ya existen como modelo.
+
+### S5 · `null value in column "X" violates not-null constraint`
+- **Causa:** falta un campo obligatorio en el insert.
+- **Arreglo:** añade esa columna al objeto (fechas: `new Date()`). Fíjate en qué campos llevan los seeders que ya existen en la misma tabla (por ejemplo `assigned_at` en `user_roles`).
+
+### S6 · `Falta el rol EXAMINER o el permiso article:read`
+- **Causa:** el seeder del permiso corrió antes que el del rol, o el rol no se creó, o el código del permiso no existe.
+- **Arreglo:**
+  ```sql
+  SELECT * FROM roles WHERE name = 'EXAMINER';
+  SELECT * FROM permissions WHERE code = 'article:read';
+  ```
+  Si falta el rol, lanza primero el seeder del rol. Si el permiso tiene otro nombre, usa el código exacto que ves en la tabla. Versión rápida: `role_id: 6, permission_id: 53` (solo si lo has comprobado en `seed-permissions`).
+
+### S7 · Dice `migrated` pero no veo nada en pgAdmin
+- **Causa:** estás mirando otra base de datos, o `.env.develop` apunta a otra BD.
+- **Arreglo:** en pgAdmin lanza `SELECT current_database();` y comprueba que es `examen`. Revisa `DB_NAME` en `.env.develop`. Refresca el árbol de pgAdmin (clic derecho → Refresh).
+
+### S8 · `No seeders found` o no encuentra el fichero
+- **Causa:** carpeta equivocada o nombre mal escrito.
+- **Arreglo:** lanza el comando desde `backend/database`, con el nombre exacto incluida la extensión:
+  ```bash
+  npx sequelize-cli db:seed --seed 20261125100000-seed-examiner-role.js
+  ```
+  Copia el nombre del fichero desde el explorador de VS Code.
+
+### S9 · `SyntaxError` o `Unexpected token` en el seeder
+- **Causa:** falta una coma, una llave o un paréntesis.
+- **Arreglo:** VS Code subraya en rojo el sitio. Compara con la plantilla de la guía. Los seeders son CommonJS: `module.exports = { async up(...) {...}, async down(...) {...} };`
+
+### S10 · Edité un seeder viejo y ahora todo falla
+- **Causa:** al volver a lanzar `db:seed` se ejecutan todos otra vez y chocan con lo ya insertado. Por eso ves `duplicate key` aunque lo tuyo no esté duplicado.
+- **Arreglo:** no edites nunca seeders viejos; crea uno nuevo con fecha posterior. Si ya lo hiciste, deja el seeder viejo como estaba y usa el [plan nuclear](#10-plan-nuclear-3-minutos-cuando-todo-está-hecho-un-lío).
+
+---
+
+## 5. Errores en pgAdmin / SQL
+
+### P1 · `current transaction is aborted, commands ignored until end of transaction block`
+- **Causa:** una consulta anterior falló y Postgres ignora las siguientes.
+- **Arreglo:** ejecuta solo `ROLLBACK;` y lanza tus consultas de una en una.
+
+### P2 · El `UPDATE user_roles` dice `0 rows affected`
+- **Causa:** el usuario no existe (no lo registraste) o el email está mal escrito.
+- **Arreglo:** `SELECT * FROM users;`. Si no está `examen@examen.es`, regístralo primero en Bruno. Luego repite el UPDATE y comprueba con el SELECT de la guía que sale `EXAMINER`.
+
+### P3 · `more than one row returned by a subquery`
+- **Causa:** hay dos roles EXAMINER (seeder lanzado dos veces) o dos usuarios con ese email.
+- **Arreglo:** `SELECT * FROM roles;`. Deja solo un EXAMINER borrando el duplicado (primero sus filas de `role_permissions`).
+
+### P4 · Lanzo la consulta y los datos no cambian / no veo lo que espero
+- **Causa:** la consulta se ejecutó en otra BD.
+- **Arreglo:** clic derecho sobre la BD `examen` → Query Tool (no sobre `postgres`). Comprueba con `SELECT current_database();`.
+
+---
+
+## 6. Errores en Bruno
+
+### B1 · Register da 500
 Mira la terminal y busca:
-• USERNAME_ALREADY_EXISTS: el usuario ya existe. Usa login (apartado 7) o bórralo: DELETE FROM user_roles WHERE user_id = (SELECT id FROM users WHERE email = 'examen@examen.es'); y después DELETE FROM users WHERE email = 'examen@examen.es';.
-• duplicate key ... users_pkey: secuencia desincronizada, ver S1 con users_id_seq.
-• JWT_SECRET not configured: ver E1.
-• Error de rol STUDENT no encontrado: faltan los seeders base, ejecuta npm run db:seed en una BD limpia (plan nuclear).
-• Comprueba también que en Auth pusiste Basic Auth (usuario examen@examen.es, contraseña examen) y en Body JSON { 'name': 'Examen' } con comillas dobles reales.
-B2 · 401 Token Bearer required
-• Causa: no pusiste Bearer.
-• Arreglo: pestaña Auth → Bearer Token → pega solo el token, sin comillas y sin la palabra Bearer.
-B3 · 401 Invalid or expired token
-• Causa: el token caduca en 1 hora, o es de antes de cambiar el JWT_SECRET, o lo copiaste cortado.
-• Arreglo: haz login otra vez y copia el token nuevo entero.
-B4 · GET con EXAMINER da 403
-• Causas posibles y comprobación, en este orden:
-1.  El usuario sigue como STUDENT: lanza el SELECT de usuarios y roles de la guía y mira que salga EXAMINER.
-2.  Falta la fila de permiso: SELECT r.name, p.code FROM role_permissions rp JOIN roles r ON r.id = rp.role_id JOIN permissions p ON p.id = rp.permission_id WHERE r.name = 'EXAMINER'; debe dar una fila con article:read.
-3.  El código del permiso no coincide con el de la ruta (article:read): mira SELECT code FROM permissions WHERE code LIKE 'article%';.
-4.  Pegaste el token de otro usuario.
-• No hace falta reiniciar el servidor: los permisos se leen de la BD en cada petición.
-B5 · POST con EXAMINER devuelve 201 en vez de 403
-• Causa A: pegaste el token de ADMIN en vez del de EXAMINER (muy común). Haz login con examen@examen.es y usa ese token.
-• Causa B: EXAMINER tiene permisos de más. El SELECT de B4 debe dar UNA sola fila. Si hay más, borra las sobrantes de role_permissions.
-B6 · POST con ADMIN da 403, 400 o 500
-• 403: el ADMIN no tiene article:create, o el token no es el suyo. Haz login de admin otra vez.
-• 500 con violates foreign key constraint: categoryId o createdById no existen. Haz un GET /api/articles, copia esos ids de un artículo real y úsalos.
-• 400 o 500 por campos: copia la forma de un artículo del GET (valores de type y status, specifications como texto).
-• Mira siempre la terminal para ver qué campo es.
-B7 · 404 Not Found
-• Causa: URL mal escrita o router no registrado.
-• Arreglo: comprueba http://localhost:3000/api/articles (con /api, en plural, puerto correcto). Si es una página HTML, es otro programa en ese puerto (E2).
-B8 · Could not send request / ECONNREFUSED
-• Causa: el servidor no está arrancado.
-• Arreglo: mira la terminal de npm run dev. Si se cayó, lee el error que dejó al caerse.
-B9 · GET da 200 pero con []
-• Causa: no se ejecutaron los seeders de artículos.
-• Arreglo: SELECT * FROM articles;. Si está vacía, plan nuclear o lanza el seeder de artículos con --seed.
-7. Errores del apartado 8 (consulta por fecha)
-Q1 · 404 en /updated-after/...
-• Causa: ruta mal escrita o servidor sin reiniciar.
-• Arreglo: en article.routes.ts la línea es router.get('/updated-after/:date', authorize('article:read'), ArticleController.getUpdatedAfter); y va antes de /:id. Reinicia el servidor.
-Q2 · 400 Invalid date
-• Causa: fecha en formato incorrecto.
-• Arreglo: usa 2026-11-25 o 2026-11-25T10:00:00Z. NO uses 25/11/2026 (las barras rompen la ruta) ni 25-11-2026. Evita el signo + en zonas horarias, usa Z.
-Q3 · Devuelve []
-• Causa: ninguna fila tiene updated_at posterior a esa fecha.
-• Arreglo: SELECT id, name, updated_at FROM articles; y elige una fecha anterior. Truco: haz el POST del apartado 6 primero y usa una fecha justo antes (ej. 2026-11-26T09:00:00Z).
-Q4 · Error de TypeScript al arrancar
-• Cannot find name Op: falta import { Op } from 'sequelize'; arriba del servicio.
-• Cannot find module './article.model': en este proyecto los imports llevan extensión: ./article.model.js.
-• Lee la línea exacta que indica la terminal (fichero y número) y ve directamente ahí.
-Q5 · 500 con column ... does not exist
-• Causa: nombre de columna incorrecto en el where.
-• Arreglo: el modelo usa updatedAt y la tabla updated_at. Mira cómo lo hacen los otros servicios y comprueba la columna real en pgAdmin.
-8. Git, README y pantallazos
-• error: pathspec sprint-2 did not match: haz git fetch --all y git checkout -b sprint-2 origin/sprint-2; después crea tu rama.
-• Cambios sin guardar al cambiar de rama: git add . y git commit -m 'wip' antes.
-• Rama: usa tu nombre (examen-hari), y comprueba con git branch que estás en ella.
-• Tabla RBAC del README: la columna Examiner lleva ✅ solo en Article | read y ❌ en todas las demás filas. Mírala en la vista previa (Ctrl+Shift+V) antes de la captura.
-• Pantallazos: guárdalos en backend/docs/screenshots justo después de cada apartado (Win+Shift+S). En los de Bruno deben verse petición a la izquierda, respuesta a la derecha y el código de estado; en 3 y 7 también el token.
-• No quites bearerAuth ni authorize(...) nunca. Sin pantallazo, el apartado no puntúa.
-• Haz commit al terminar: git add . y git commit -m 'Examen'.
-9. Plan B por apartado (si te atascas más de 10 minutos)
-Apartado
-Plan B
-1 · Tabla RBAC
-Edita el README a mano, es solo texto.
-2 · Seeders
-Inserta a mano en pgAdmin: INSERT INTO roles (id, name, description) VALUES (6, 'EXAMINER', 'Exam role'); y INSERT INTO role_permissions (role_id, permission_id) VALUES (6, 53);. Pierdes esta nota pero sigues con el resto.
-3 · Register
-Si da 500, lee la terminal (B1). Si el usuario existe, ve al login.
-4 · GET
-Comprueba los permisos con el SELECT de B4.
-5 · POST 403
-Si da 201, revisa el token (B5).
-6 · POST admin
-Copia un artículo del GET como body (B6).
-7 · Login
-Basic Auth con examen@examen.es / examen, sin body.
-8 · Fecha
-Copia el servicio, controlador y ruta de la guía tal cual (sección 7).
-Si algo bloquea un apartado, pasa al siguiente y vuelve después. Los apartados 4 al 8 puntúan igual aunque el 2 lo hayas hecho a mano.
-10. Plan nuclear (3 minutos, cuando todo está hecho un lío)
-1.  Para el servidor con Ctrl+C.
-2.  En pgAdmin: clic derecho en la BD examen → Delete (con Force si no deja).
-3.  Clic derecho en Databases → Create → Database → nombre examen.
-4.  En backend: npm run db:migrate y npm run db:seed.
-5.  npm run dev.
-6.  Vuelve a registrar examen@examen.es en Bruno y repite el UPDATE user_roles.
-Se pierden los datos que hayas creado, pero partes de un estado limpio y conocido. Si no usaste los seeders nuevos todavía, lánzalos con --seed después del paso 4.
-11. Checklist final antes de entregar
-[ ] Estoy en mi rama examen-... y hay commit hecho.
-[ ] README con columna Examiner (✅ solo en Article read).
-[ ] Los 2 seeders nuevos existen con fecha posterior y funcionan.
-[ ] bearerAuth y authorize(...) siguen en las rutas.
-[ ] 8 pantallazos en backend/docs/screenshots con estado visible.
-[ ] En cada captura de Bruno se ve petición, respuesta y código.
-[ ] Capturas 3 y 7 con el token a la vista.
+- `USERNAME_ALREADY_EXISTS`: el usuario ya existe. Usa login (apartado 7) o bórralo:
+  ```sql
+  DELETE FROM user_roles WHERE user_id = (SELECT id FROM users WHERE email = 'examen@examen.es');
+  DELETE FROM users WHERE email = 'examen@examen.es';
+  ```
+- `duplicate key ... users_pkey`: secuencia desincronizada, ver [S1](#s1--duplicate-key-value-violates-unique-constraint-roles_pkey-o-users_pkey-y-la-fila-no-existe) con `users_id_seq`.
+- `JWT_SECRET not configured`: ver E1.
+- Rol STUDENT no encontrado: faltan los seeders base, ejecuta `npm run db:seed` en una BD limpia (plan nuclear).
+- Comprueba también que en **Auth** pusiste *Basic Auth* (`examen@examen.es` / `examen`) y en **Body** (JSON): `{ "name": "Examen" }`.
+
+### B2 · `401 Token Bearer required`
+- **Causa:** no pusiste Bearer.
+- **Arreglo:** pestaña Auth → Bearer Token → pega solo el token, sin comillas y sin la palabra "Bearer".
+
+### B3 · `401 Invalid or expired token`
+- **Causa:** el token caduca en 1 hora, o es de antes de cambiar el `JWT_SECRET`, o lo copiaste cortado.
+- **Arreglo:** haz login otra vez y copia el token nuevo entero.
+
+### B4 · GET con EXAMINER da 403
+Comprueba en este orden:
+1. El usuario sigue como STUDENT: lanza el SELECT de usuarios y roles de la guía y mira que salga `EXAMINER`.
+2. Falta la fila de permiso. Debe dar **una fila** con `article:read`:
+   ```sql
+   SELECT r.name, p.code
+   FROM role_permissions rp
+   JOIN roles r ON r.id = rp.role_id
+   JOIN permissions p ON p.id = rp.permission_id
+   WHERE r.name = 'EXAMINER';
+   ```
+3. El código del permiso no coincide con el de la ruta (`article:read`): `SELECT code FROM permissions WHERE code LIKE 'article%';`
+4. Pegaste el token de otro usuario.
+
+> No hace falta reiniciar el servidor: los permisos se leen de la BD en cada petición.
+
+### B5 · POST con EXAMINER devuelve 201 en vez de 403
+- **Causa A:** pegaste el token de ADMIN en vez del de EXAMINER (muy común). Haz login con `examen@examen.es` y usa ese token.
+- **Causa B:** EXAMINER tiene permisos de más. El SELECT de B4 debe dar **una sola fila**. Si hay más, borra las sobrantes de `role_permissions`.
+
+### B6 · POST con ADMIN da 403, 400 o 500
+- **403:** el ADMIN no tiene `article:create`, o el token no es el suyo. Haz login de admin otra vez.
+- **500 con `violates foreign key constraint`:** `categoryId` o `createdById` no existen. Haz un `GET /api/articles`, copia esos ids de un artículo real y úsalos.
+- **400 o 500 por campos:** copia la forma de un artículo del GET (valores de `type` y `status`, `specifications` como texto).
+- Mira siempre la terminal para ver qué campo es.
+
+### B7 · 404 Not Found
+- **Causa:** URL mal escrita o router no registrado.
+- **Arreglo:** comprueba `http://localhost:3000/api/articles` (con `/api`, en plural, puerto correcto). Si la respuesta es una página HTML, es otro programa en ese puerto (E2).
+
+### B8 · `Could not send request` / `ECONNREFUSED`
+- **Causa:** el servidor no está arrancado.
+- **Arreglo:** mira la terminal de `npm run dev`. Si se cayó, lee el error que dejó al caerse.
+
+### B9 · GET da 200 pero con `[]`
+- **Causa:** no se ejecutaron los seeders de artículos.
+- **Arreglo:** `SELECT * FROM articles;`. Si está vacía, plan nuclear o lanza el seeder de artículos con `--seed`.
+
+---
+
+## 7. Errores del apartado 8 (consulta por fecha)
+
+### Q1 · 404 en `/updated-after/...`
+- **Causa:** ruta mal escrita o servidor sin reiniciar.
+- **Arreglo:** en `article.routes.ts` la línea es esta y va **antes** de `/:id`. Reinicia el servidor.
+  ```ts
+  router.get("/updated-after/:date", authorize("article:read"), ArticleController.getUpdatedAfter);
+  ```
+
+### Q2 · 400 `Invalid date`
+- **Causa:** fecha en formato incorrecto.
+- **Arreglo:** usa `2026-11-25` o `2026-11-25T10:00:00Z`. **No** uses `25/11/2026` (las barras rompen la ruta) ni `25-11-2026`. Evita el signo `+` en zonas horarias, usa `Z`.
+
+### Q3 · Devuelve `[]`
+- **Causa:** ninguna fila tiene `updated_at` posterior a esa fecha.
+- **Arreglo:** `SELECT id, name, updated_at FROM articles;` y elige una fecha anterior. Truco: haz el POST del apartado 6 primero y usa una fecha justo antes (ej. `2026-11-26T09:00:00Z`).
+
+### Q4 · Error de TypeScript al arrancar
+- `Cannot find name 'Op'`: falta `import { Op } from "sequelize";` arriba del servicio.
+- `Cannot find module './article.model'`: en este proyecto los imports llevan extensión: `./article.model.js`.
+- Lee la línea exacta que indica la terminal (fichero y número) y ve directamente ahí.
+
+### Q5 · 500 con `column ... does not exist`
+- **Causa:** nombre de columna incorrecto en el `where`.
+- **Arreglo:** el modelo usa `updatedAt` y la tabla `updated_at`. Mira cómo lo hacen los otros servicios y comprueba la columna real en pgAdmin.
+
+---
+
+## 8. Git, README y pantallazos
+
+- `error: pathspec 'sprint-2' did not match`: haz `git fetch --all` y `git checkout -b sprint-2 origin/sprint-2`; después crea tu rama.
+- Cambios sin guardar al cambiar de rama: `git add .` y `git commit -m "wip"` antes.
+- Rama: usa tu nombre (`examen-hari`) y comprueba con `git branch` que estás en ella.
+- Tabla RBAC del README: la columna Examiner lleva ✅ solo en `Article | read` y ❌ en **todas** las demás filas. Mírala en la vista previa antes de la captura.
+- Pantallazos: guárdalos en `backend/docs/screenshots` justo después de cada apartado (`Win+Shift+S`). En los de Bruno deben verse **petición a la izquierda, respuesta a la derecha y el código de estado**; en el 3 y el 7 también el token.
+- **No quites** `bearerAuth` ni `authorize(...)` nunca. Sin pantallazo, el apartado no puntúa.
+- Haz commit al terminar: `git add .` y `git commit -m "Examen"`.
+
+---
+
+## 9. Plan B por apartado (si te atascas más de 10 minutos)
+
+| Apartado | Plan B |
+|---|---|
+| 1 · Tabla RBAC | Edita el README a mano, es solo texto. |
+| 2 · Seeders | Inserta a mano en pgAdmin (ver abajo). Pierdes esta nota pero sigues con el resto. |
+| 3 · Register | Si da 500, lee la terminal (B1). Si el usuario existe, ve al login. |
+| 4 · GET | Comprueba los permisos con el SELECT de B4. |
+| 5 · POST 403 | Si da 201, revisa el token (B5). |
+| 6 · POST admin | Copia un artículo del GET como body (B6). |
+| 7 · Login | Basic Auth con `examen@examen.es` / `examen`, sin body. |
+| 8 · Fecha | Copia servicio, controlador y ruta de la guía tal cual. |
+
+SQL de emergencia para el apartado 2:
+
+```sql
+INSERT INTO roles (id, name, description) VALUES (6, 'EXAMINER', 'Exam role');
+INSERT INTO role_permissions (role_id, permission_id) VALUES (6, 53);
+```
+
+Si algo bloquea un apartado, **pasa al siguiente y vuelve después**. Los apartados 4 al 8 puntúan igual aunque el 2 lo hayas hecho a mano.
+
+---
+
+## 10. Plan nuclear (3 minutos, cuando todo está hecho un lío)
+
+1. Para el servidor con `Ctrl+C`.
+2. En pgAdmin: clic derecho en la BD `examen` → Delete (con *Force* si no deja).
+3. Clic derecho en *Databases* → Create → Database → nombre `examen`.
+4. En `backend`: `npm run db:migrate` y `npm run db:seed`.
+5. `npm run dev`.
+6. Vuelve a registrar `examen@examen.es` en Bruno y repite el `UPDATE user_roles`.
+
+Se pierden los datos que hayas creado, pero partes de un estado limpio y conocido. Si no usaste todavía los seeders nuevos, lánzalos con `--seed` después del paso 4.
+
+---
+
+## 11. Checklist final antes de entregar
+
+- [ ] Estoy en mi rama `examen-...` y hay commit hecho.
+- [ ] README con columna Examiner (✅ solo en Article read).
+- [ ] Los 2 seeders nuevos existen con fecha posterior y funcionan.
+- [ ] `bearerAuth` y `authorize(...)` siguen en las rutas.
+- [ ] 8 pantallazos en `backend/docs/screenshots` con el estado visible.
+- [ ] En cada captura de Bruno se ve petición, respuesta y código.
+- [ ] Capturas 3 y 7 con el token a la vista.
+
