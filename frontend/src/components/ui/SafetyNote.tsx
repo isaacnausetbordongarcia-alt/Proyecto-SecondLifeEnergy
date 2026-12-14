@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import Icon from './Icon'
 
-/** Aviso de seguridad destacado en amarillo, para que no pase desapercibido. */
 export default function SafetyNote({ children }: { children: ReactNode }) {
     return (
         <div className="flex gap-3 rounded-lg border border-[#f0d9a6] bg-sle-warning-bg p-4">

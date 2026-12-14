@@ -12,14 +12,13 @@ interface InvitationListProps {
     roleName: (roleId: number) => string
     onQueryChange: (value: string) => void
     onFilterChange: (value: StatusFilter) => void
-    onRevoke: (invitation: Invitation) => void
+    /** Omit to hide the actions column (the role cannot revoke). */
+    onRevoke?: (invitation: Invitation) => void
 }
 
-// En móvil cada fila se apila como una ficha; desde `md` es una tabla normal.
 const cell = 'flex justify-between gap-4 px-4 py-1 md:table-cell md:py-3 md:align-middle'
 const label = 'text-xs text-ink-soft md:hidden'
 
-/** Buscador, filtros por estado y tabla de invitaciones. */
 export default function InvitationList({
     invitations, total, counts, loading, query, filter, roleName, onQueryChange, onFilterChange, onRevoke,
 }: InvitationListProps) {
@@ -79,7 +78,7 @@ export default function InvitationList({
                             <th scope="col" className="px-4 py-2.5 font-semibold">Rol</th>
                             <th scope="col" className="px-4 py-2.5 font-semibold">Fecha</th>
                             <th scope="col" className="px-4 py-2.5 font-semibold">Estado</th>
-                            <th scope="col" className="px-4 py-2.5 text-right font-semibold">Acciones</th>
+                            {onRevoke && <th scope="col" className="px-4 py-2.5 text-right font-semibold">Acciones</th>}
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
@@ -108,19 +107,21 @@ export default function InvitationList({
                                             {STATUS[status].label}
                                         </span>
                                     </td>
-                                    <td className={`px-4 pt-2 md:table-cell md:py-3 md:text-right ${status === 'pending' ? '' : 'hidden'}`}>
-                                        {status === 'pending' ? (
-                                            <button
-                                                type="button"
-                                                onClick={() => onRevoke(invitation)}
-                                                className="rounded-md border border-line px-3 py-1.5 text-xs font-semibold text-error hover:border-error/40 hover:bg-error-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error"
-                                            >
-                                                Revocar<span className="sr-only"> la invitación de {invitation.email}</span>
-                                            </button>
-                                        ) : (
-                                            <span className="hidden text-ink-soft md:inline" aria-label="Sin acciones">—</span>
-                                        )}
-                                    </td>
+                                    {onRevoke && (
+                                        <td className={`px-4 pt-2 md:table-cell md:py-3 md:text-right ${status === 'pending' ? '' : 'hidden'}`}>
+                                            {status === 'pending' ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => onRevoke(invitation)}
+                                                    className="rounded-md border border-line px-3 py-1.5 text-xs font-semibold text-error hover:border-error/40 hover:bg-error-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error"
+                                                >
+                                                    Revocar<span className="sr-only"> la invitación de {invitation.email}</span>
+                                                </button>
+                                            ) : (
+                                                <span className="hidden text-ink-soft md:inline" aria-label="Sin acciones">—</span>
+                                            )}
+                                        </td>
+                                    )}
                                 </tr>
                             )
                         })}

@@ -15,7 +15,6 @@ interface ForumFiltersProps {
     onSubmit: (values: ForumFilterValues) => void
 }
 
-/** Buscador del foro + filtro por tema. Se aplica al pulsar "Buscar". */
 export default function ForumFilters({ values, categories, onSubmit }: ForumFiltersProps) {
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()

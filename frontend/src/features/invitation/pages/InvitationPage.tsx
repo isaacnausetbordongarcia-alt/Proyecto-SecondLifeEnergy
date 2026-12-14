@@ -3,8 +3,11 @@ import type { FormEvent } from 'react'
 import Button from '../../../components/ui/Button'
 import Icon from '../../../components/ui/Icon'
 import Notice from '../../../components/ui/Notice'
-import { roleService } from '../../user-role/services/user-role-services'
-import type { Role } from '../../user-role/types/user-role'
+import { usePermissions } from '../../../hooks/usePermissions'
+import { getSessionUserId } from '../../../services/session'
+import { invitableRoles } from '../utils/invitableRoles'
+import { roleService } from '../../role/services/role-services'
+import type { Role } from '../../role/types/role'
 import CreatedTokenNotice from '../components/CreatedTokenNotice'
 import InvitationForm from '../components/InvitationForm'
 import InvitationList from '../components/InvitationList'
@@ -15,18 +18,24 @@ import { errorMessage, getStatus, type StatusFilter } from '../utils/invitationS
 
 type LoadResult = { ok: true; invitations: Invitation[]; roles: Role[] } | { ok: false; error: string }
 
-/** Pide invitaciones y roles a la API. No toca el estado de React: solo devuelve el resultado. */
+/** Fetches invitations and roles without touching React state; returns the result. */
 async function loadInvitationData(): Promise<LoadResult> {
     try {
-        const [invitations, roles] = await Promise.all([invitationService.getAll(), roleService.getAll()])
+        // Some roles (e.g. TEACHER) may invite without reading /roles: carry on without them.
+        const [invitations, roles] = await Promise.all([
+            invitationService.getAll(),
+            roleService.getAll().catch(() => [] as Role[]),
+        ])
         return { ok: true, invitations, roles }
     } catch (cause) {
         return { ok: false, error: errorMessage(cause, 'No se han podido cargar las invitaciones.') }
     }
 }
 
-/** Administración de invitaciones: resumen, lista con filtros y formulario para invitar. */
 export default function InvitationPage() {
+    const { can, user } = usePermissions()
+    const canCreate = can('invitation:create')
+    const canRevoke = can('invitation:delete')
     const [invitations, setInvitations] = useState<Invitation[]>([])
     const [roles, setRoles] = useState<Role[]>([])
     const [email, setEmail] = useState('')
@@ -40,20 +49,16 @@ export default function InvitationPage() {
     const [error, setError] = useState('')
     const [notice, setNotice] = useState('')
 
-    /** Guarda en el estado el resultado de `loadInvitationData`. */
     function applyResult(result: LoadResult) {
         if (result.ok) {
             setInvitations(result.invitations)
             setRoles(result.roles)
-            setRoleId(current => current || String(result.roles[0]?.id ?? ''))
         } else {
             setError(result.error)
         }
         setLoading(false)
     }
 
-    // Carga inicial: `loading` ya empieza en true, así que el efecto solo espera la respuesta
-    // de la API y la guarda (si la página sigue abierta).
     useEffect(() => {
         let active = true
         loadInvitationData().then(result => {
@@ -64,13 +69,16 @@ export default function InvitationPage() {
         }
     }, [])
 
-    // Botón "Actualizar": al ser un evento, aquí sí se reinicia el estado antes de pedir los datos.
     function refresh() {
         setError('')
         setLoading(true)
         void loadInvitationData().then(applyResult)
     }
 
+    // The form offers only roles this user may assign; the list uses all of them for names.
+    const roleOptions = useMemo(() => invitableRoles(roles, user?.roles), [roles, user])
+    // Falls back to the first allowed role.
+    const selectedRoleId = roleOptions.some(role => String(role.id) === roleId) ? roleId : String(roleOptions[0]?.id ?? '')
     const roleNames = useMemo(() => new Map(roles.map(role => [role.id, role.name])), [roles])
     const counts = useMemo(() => invitations.reduce((result, invitation) => {
         result[getStatus(invitation)] += 1
@@ -88,7 +96,11 @@ export default function InvitationPage() {
         setNewToken('')
         setSaving(true)
         try {
-            const invitation = await invitationService.create({ email: email.trim(), roleId: Number(roleId) })
+            const invitation = await invitationService.create({
+                email: email.trim(),
+                roleId: Number(selectedRoleId),
+                invitedById: getSessionUserId() ?? undefined,
+            })
             setInvitations(current => [invitation, ...current])
             setNewToken(invitation.token ?? '')
             setCopied(false)
@@ -153,7 +165,7 @@ export default function InvitationPage() {
                 )
             )}
 
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8">
+            <div className={`grid items-start gap-6 lg:gap-8 ${canCreate ? 'lg:grid-cols-[minmax(0,1fr)_20rem]' : ''}`}>
                 <InvitationList
                     invitations={filteredInvitations}
                     total={invitations.length}
@@ -164,19 +176,21 @@ export default function InvitationPage() {
                     roleName={id => roleNames.get(id) ?? `Rol ${id}`}
                     onQueryChange={setQuery}
                     onFilterChange={setFilter}
-                    onRevoke={invitation => void revokeInvitation(invitation)}
+                    onRevoke={canRevoke ? invitation => void revokeInvitation(invitation) : undefined}
                 />
-                <div className="order-first lg:order-0">
-                    <InvitationForm
-                        email={email}
-                        roleId={roleId}
-                        roles={roles}
-                        saving={saving}
-                        onEmailChange={setEmail}
-                        onRoleChange={setRoleId}
-                        onSubmit={event => void createInvitation(event)}
-                    />
-                </div>
+                {canCreate && (
+                    <div className="order-first lg:order-0">
+                        <InvitationForm
+                            email={email}
+                            roleId={selectedRoleId}
+                            roles={roleOptions}
+                            saving={saving}
+                            onEmailChange={setEmail}
+                            onRoleChange={setRoleId}
+                            onSubmit={event => void createInvitation(event)}
+                        />
+                    </div>
+                )}
             </div>
         </div>
     )

@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { InvitationService } from "./invitation.service.js";
+import { canInviteWithRole } from "./invitation-roles.js";
 
 export class InvitationController {
 
@@ -50,11 +51,21 @@ export class InvitationController {
         next: NextFunction
     ) {
         try {
-            const { invitedById, roleId, email, expiresAt } = req.body;
+            const { roleId, email, expiresAt } = req.body;
+            // The inviter is always the session user, never a body value, so nobody can invite on someone else's behalf.
+            const invitedById = res.locals.authUser.user.id;
 
-            if (!invitedById || !roleId || !email) {
+            if (!roleId || !email) {
                 res.status(400).json({
-                    message: "invitedById, roleId y email son obligatorios",
+                    message: "roleId y email son obligatorios",
+                });
+
+                return;
+            }
+
+            if (!(await canInviteWithRole(invitedById, Number(roleId)))) {
+                res.status(403).json({
+                    message: "No tiene permiso para invitar con ese rol",
                 });
 
                 return;

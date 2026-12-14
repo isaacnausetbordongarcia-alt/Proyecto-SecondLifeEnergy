@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import Button from '../../../components/ui/Button'
 import Icon from '../../../components/ui/Icon'
 
-/** Confirmación tras "enviar" la consulta. Recibe el foco para que el lector de pantalla la anuncie. */
+/** Receives focus so screen readers announce it. */
 export default function ContactSuccess({ onReset }: { onReset: () => void }) {
     const headingRef = useRef<HTMLHeadingElement>(null)
     useEffect(() => {

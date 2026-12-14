@@ -3,7 +3,6 @@ import { ROUTES } from '../../../config/routes'
 import { stagger } from '../../../utils/stagger'
 import FeatureCard, { type FeatureCardProps } from './FeatureCard'
 
-// El contenido va en datos y las tarjetas solo lo pintan: añadir una sección es añadir un objeto.
 const FEATURES: FeatureCardProps[] = [
     {
         icon: 'box',
@@ -45,7 +44,6 @@ const SECONDARY: FeatureCardProps[] = [
     },
 ]
 
-/** Sección "¿Por dónde desea empezar?" con los accesos a cada área. */
 export default function StartSection() {
     return (
         <section aria-labelledby="start-title" className="flex flex-col gap-5 lg:gap-6">

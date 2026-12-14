@@ -1,11 +1,9 @@
 interface ResultsBarProps {
-    /** Texto del recuento, p. ej. "6 recursos · Acceso público". */
     summary: string
     showClear: boolean
     onClear: () => void
 }
 
-/** Línea bajo los filtros con el número de resultados y "Limpiar filtros". */
 export default function ResultsBar({ summary, showClear, onClear }: ResultsBarProps) {
     return (
         <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">

@@ -13,9 +13,8 @@ function formatDate(value?: string) {
     return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium' }).format(date)
 }
 
-/** Una conversación del foro: título, estado, extracto, categoría y fecha. */
 export default function ThreadCard({ thread }: { thread: ForumThread }) {
-    // Un estado desconocido se muestra como "Abierta" en lugar de romper la tarjeta.
+    // An unknown status falls back to "Abierta" instead of breaking the card.
     const status = STATUS[thread.status as ThreadStatus] ?? STATUS.open
     const meta = [thread.categoryName, formatDate(thread.createdAt)].filter(Boolean).join(' · ')
 

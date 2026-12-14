@@ -6,7 +6,6 @@ const tones = {
     navy: 'bg-ink text-brand-green',
 }
 
-/** "Antes, durante y después de simular": tres pasos numerados. */
 export default function ProcessSteps() {
     return (
         <section aria-labelledby="process-title" className="flex flex-col gap-6 rounded-lg border border-line bg-surface p-5 lg:p-8">

@@ -7,12 +7,12 @@ const router = Router();
 
 router.use(bearerAuth);
 
-// Recursos de un artículo
-router.get("/articles/:articleId/resources", authorize("article-resource:read"), ArticleResourceController.getResourcesByArticle);
-router.post("/articles/:articleId/resources/:resourceId", authorize("article-resource:create"), ArticleResourceController.link);
-router.delete("/articles/:articleId/resources/:resourceId", authorize("article-resource:delete"), ArticleResourceController.unlink);
-
-// Artículos que usan un recurso
-router.get("/resources/:resourceId/articles", authorize("article-resource:read"), ArticleResourceController.getArticleIdsByResource);
+router.get("/", authorize("article-resource:read"), ArticleResourceController.findAll);
+router.get("/article/:articleId", authorize("article-resource:read"), ArticleResourceController.findResourcesByArticle);
+router.get("/resource/:resourceId", authorize("article-resource:read"), ArticleResourceController.findArticleIdsByResource);
+router.get("/:articleId/:resourceId", authorize("article-resource:read"), ArticleResourceController.findById);
+router.post("/", authorize("article-resource:create"), ArticleResourceController.create);
+router.put("/:articleId/:resourceId", authorize("article-resource:update"), ArticleResourceController.update);
+router.delete("/:articleId/:resourceId", authorize("article-resource:delete"), ArticleResourceController.delete);
 
 export default router;

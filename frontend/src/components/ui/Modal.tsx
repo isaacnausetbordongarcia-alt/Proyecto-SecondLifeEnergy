@@ -1,9 +1,8 @@
 import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react'
 
 interface ModalProps {
-    /** id del título del contenido (para que el lector de pantalla anuncie la ventana). */
+    /** Id of the content's title, so screen readers announce the dialog. */
     labelledBy: string
-    /** Ancho en escritorio: md (fichas sencillas) o lg (contenido en varias columnas). */
     size?: 'md' | 'lg'
     onClose: () => void
     children: ReactNode
@@ -12,17 +11,12 @@ interface ModalProps {
 const WIDTHS = { md: 'lg:max-w-2xl', lg: 'lg:max-w-5xl' }
 
 /**
- * Ventana emergente sobre la página, con el elemento nativo <dialog>.
- * El navegador ya se encarga de: mantener el foco dentro, cerrar con Escape y dejar inerte el fondo.
- * - Móvil: hoja que sube desde abajo.
- * - Escritorio (lg): ventana centrada.
- * Se cierra con Escape, pulsando fuera o con el botón de cerrar del contenido.
- * Al abrirse pone el foco en el elemento con `data-autofocus`; al cerrarse lo devuelve a donde estaba.
+ * Native <dialog>: the browser traps focus, closes on Escape and makes the background inert. Focuses
+ * `[data-autofocus]` on open and restores focus on close.
  */
 export default function Modal({ labelledBy, size = 'md', onClose, children }: ModalProps) {
     const dialogRef = useRef<HTMLDialogElement>(null)
 
-    // Sincroniza con el navegador: abrir el <dialog>, bloquear el scroll de la página y gestionar el foco.
     useEffect(() => {
         const dialog = dialogRef.current
         if (!dialog) return
@@ -34,15 +28,14 @@ export default function Modal({ labelledBy, size = 'md', onClose, children }: Mo
         document.body.style.overflow = 'hidden'
 
         return () => {
-            // Primero cerramos: mientras el <dialog> está abierto el resto de la página es inerte
-            // y no se le puede devolver el foco.
+            // Close first: while the dialog is open the rest of the page is inert and cannot receive focus.
             dialog.close()
             document.body.style.overflow = previousOverflow
             if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true })
         }
     }, [])
 
-    // Clic en el fondo oscuro: el destino del clic es el propio <dialog>, no su contenido.
+    // A click on the backdrop targets the <dialog> itself, not its content.
     function handleClick(event: MouseEvent<HTMLDialogElement>) {
         if (event.target === event.currentTarget) onClose()
     }
@@ -52,7 +45,7 @@ export default function Modal({ labelledBy, size = 'md', onClose, children }: Mo
             ref={dialogRef}
             aria-labelledby={labelledBy}
             onCancel={event => {
-                event.preventDefault() // Escape: cerramos nosotros para actualizar la URL
+                event.preventDefault() // Handle Escape ourselves so the URL is updated
                 onClose()
             }}
             onClick={handleClick}

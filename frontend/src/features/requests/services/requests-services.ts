@@ -3,7 +3,7 @@ import type { Requests, RequestsPayload } from '../types/requests'
 
 export const requestsService = {
 
-    getAll: () => apiFetch<Request[]>('/requests', {
+    getAll: () => apiFetch<Requests[]>('/requests', {
         headers: { 'Content-Type': 'application/json' },
         method: 'GET'
     }),

@@ -3,11 +3,10 @@ import type { ForumCategory } from '../../forum-category/types/forum-category'
 interface CategoryListProps {
     categories: ForumCategory[]
     activeId: string
-    /** Recibe el id de la categoría pulsada, o '' para quitar el filtro. */
+    /** Receives the clicked category id, or '' to clear the filter. */
     onSelect: (id: string) => void
 }
 
-/** Lista lateral de categorías: pulsar una filtra las conversaciones; pulsarla otra vez quita el filtro. */
 export default function CategoryList({ categories, activeId, onSelect }: CategoryListProps) {
     return (
         <aside aria-labelledby="forum-categories-title" className="flex w-full shrink-0 flex-col gap-3 lg:w-72">

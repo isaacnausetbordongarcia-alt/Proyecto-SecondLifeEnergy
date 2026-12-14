@@ -7,7 +7,6 @@ interface RequestLineItemProps {
     onRemove: () => void
 }
 
-/** Una línea de "Mi solicitud": nombre, cantidad y botón para quitar. */
 export default function RequestLineItem({ line, onQuantityChange, onRemove }: RequestLineItemProps) {
     return (
         <li className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-5 lg:gap-3 lg:rounded-lg lg:bg-page lg:p-4">

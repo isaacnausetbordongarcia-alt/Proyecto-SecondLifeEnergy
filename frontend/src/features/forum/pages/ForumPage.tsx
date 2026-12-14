@@ -14,7 +14,6 @@ import type { ForumThread } from '../types/forum'
 
 const FILTER_KEYS = ['q', 'tema'] as const
 
-/** Página Foro: lectura pública de las preguntas por tema. Participar requiere una cuenta invitada. */
 export default function ForumPage() {
     const filters = useUrlFilters(FILTER_KEYS)
     const { state, reload } = useForum()
@@ -45,7 +44,7 @@ export default function ForumPage() {
             {session ? (
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-sm text-ink-soft">Ha iniciado sesión como {session.username}.</p>
-                    {/* La creación de hilos todavía no está conectada con la API */}
+                    {/* Thread creation is not connected to the API yet */}
                     <Button disabled title="Disponible próximamente">
                         <Icon name="plus" size={18} />
                         Nuevo hilo · Próximamente
@@ -63,7 +62,7 @@ export default function ForumPage() {
                 </div>
             )}
 
-            {/* `key` reinicia el formulario cuando cambian los filtros o terminan de cargar los temas */}
+            {/* `key` resets the form when filters change or topics finish loading */}
             <ForumFilters
                 key={`${filters.formKey}|${categories.length}`}
                 values={filters.values}

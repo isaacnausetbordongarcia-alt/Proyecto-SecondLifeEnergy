@@ -3,7 +3,7 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface) {
-    // Acelera las consultas de preguntas por categoría y de respuestas por pregunta
+    // Speeds up questions-by-category and answers-by-question queries
     await queryInterface.addIndex("questions", ["category_id"], { name: "questions_category_id" });
     await queryInterface.addIndex("answers", ["question_id"], { name: "answers_question_id" });
   },

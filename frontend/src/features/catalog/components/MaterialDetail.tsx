@@ -18,10 +18,6 @@ interface MaterialDetailProps {
     onClose: () => void
 }
 
-/**
- * Ficha del material (HU-03) en una ventana emergente, organizada en bloques:
- * cabecera (familia, tipo, disponibilidad) → para qué sirve → contenido → seguridad → recursos → solicitar.
- */
 export default function MaterialDetail({ item, quantityInRequest, onAdd, onClose }: MaterialDetailProps) {
     const blocked = blockedReason(item, quantityInRequest)
     const style = familyStyle(item.family)
@@ -35,7 +31,6 @@ export default function MaterialDetail({ item, quantityInRequest, onAdd, onClose
 
     return (
         <Modal labelledBy="material-detail-title" onClose={onClose}>
-            {/* Cabecera fija: qué es, si está disponible y cómo se llama */}
             <div className="sticky top-0 z-10 flex flex-col gap-3 border-b border-line bg-surface px-5 pt-3 pb-4 lg:px-7 lg:pt-6">
                 <span className="mx-auto h-1 w-10 rounded-full bg-line lg:hidden" aria-hidden="true" />
                 <div className="flex items-start justify-between gap-4">
@@ -94,7 +89,6 @@ export default function MaterialDetail({ item, quantityInRequest, onAdd, onClose
                 </DetailSection>
             </div>
 
-            {/* Pie fijo con la acción principal */}
             <div className="sticky bottom-0 flex flex-col gap-2 border-t border-line bg-surface px-5 py-4 lg:px-7">
                 <div className="flex items-center justify-between gap-3 text-xs text-ink-soft">
                     {quantityInRequest > 0 ? (

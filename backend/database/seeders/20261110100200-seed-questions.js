@@ -5,7 +5,7 @@ module.exports = {
   async up(queryInterface, Sequelize) {
     const now = new Date();
 
-    // Requiere que existan forum_categories 1 y users 1, 2 y 3
+    // Requires forum_categories 1 and users 1, 2 and 3
     await queryInterface.bulkInsert("questions", [
       {
         id: 1,

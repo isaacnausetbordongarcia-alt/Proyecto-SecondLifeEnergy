@@ -2,7 +2,7 @@ export interface RequestItem {
     id: number
     requestId: number
     articleId: number
-    quantity: number            // máx. 1 por kit y 10 por componente
+    quantity: number            // max 1 per kit, 10 per component
 }
 
 export interface RequestItemPayload {

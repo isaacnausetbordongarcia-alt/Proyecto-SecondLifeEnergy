@@ -7,7 +7,7 @@ interface CreatedTokenNoticeProps {
     onCopy: () => void
 }
 
-/** Aviso tras crear una invitación: permite copiar el código sin mostrarlo en pantalla. */
+/** Lets the user copy the code without displaying it on screen. */
 export default function CreatedTokenNotice({ message, copied, onCopy }: CreatedTokenNoticeProps) {
     return (
         <div role="status" className="flex flex-col gap-3 rounded-md border border-line border-l-4 border-l-brand-green-strong bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">

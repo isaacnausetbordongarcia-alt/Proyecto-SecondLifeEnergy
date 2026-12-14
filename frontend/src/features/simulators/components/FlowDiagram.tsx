@@ -11,7 +11,6 @@ interface FlowDiagramProps {
     steps: FlowStep[]
 }
 
-/** Esquema oscuro de ejemplo con las cajas del proceso unidas por una línea verde. */
 export default function FlowDiagram({ caption, steps }: FlowDiagramProps) {
     return (
         <figure

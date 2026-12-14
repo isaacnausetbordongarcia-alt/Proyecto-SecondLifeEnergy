@@ -9,7 +9,6 @@ type ForumState =
     | { status: 'error'; message: string }
     | { status: 'ready'; categories: ForumCategory[]; questions: Question[] }
 
-/** Carga las categorías y las preguntas del foro. `reload` vuelve a pedirlas tras un error. */
 export function useForum() {
     const [state, setState] = useState<ForumState>({ status: 'loading' })
     const [attempt, setAttempt] = useState(0)

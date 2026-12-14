@@ -5,7 +5,6 @@ import Icon from '../../../components/ui/Icon'
 import type { Simulator } from '../types/simulator'
 import FlowDiagram from './FlowDiagram'
 
-/** Tarjeta de un simulador externo: esquema, descripción, enlace al sitio y práctica relacionada. */
 export default function SimulatorCard({ simulator }: { simulator: Simulator }) {
     const titleId = `simulator-${simulator.id}`
 

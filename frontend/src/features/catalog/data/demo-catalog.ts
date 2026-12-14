@@ -1,8 +1,7 @@
 import { ROUTES } from '../../../config/routes'
 import type { CatalogItem } from '../types/catalog'
 
-// Materiales de demostración (los del diseño de Figma).
-// Se usan cuando la API no está disponible o el visitante no ha iniciado sesión.
+// Demo materials, used when the API is unavailable or the visitor is not signed in.
 export const DEMO_CATALOG: CatalogItem[] = [
     {
         id: 1,

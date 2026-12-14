@@ -14,7 +14,7 @@ module.exports = {
       { id: 7, request_id: 3, article_id: 9, quantity: 1 },
     ]);
 
-    // Ajustar el autoincremento en PostgreSQL
+    // Reset the PostgreSQL auto-increment sequence
     if (queryInterface.sequelize.getDialect() === "postgres") {
       await queryInterface.sequelize.query(`
         SELECT setval(

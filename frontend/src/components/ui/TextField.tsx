@@ -4,11 +4,9 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
     id: string
     label: string
     hint?: string
-    /** Mensaje de error: pinta el campo en rojo y lo anuncia al lector de pantalla. */
     error?: string
 }
 
-/** Campo de texto con etiqueta, ayuda y error opcionales (Figma: "Campo de formulario"). */
 export default function TextField({ id, label, hint, error, required, className = '', ...props }: TextFieldProps) {
     const describedBy = [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined
 

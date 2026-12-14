@@ -15,7 +15,6 @@ interface NoticeProps {
     children: ReactNode
 }
 
-/** Aviso destacado: informativo, de éxito o de error. */
 export default function Notice({ title, tone = 'info', children }: NoticeProps) {
     return (
         <div className={`flex gap-3 rounded-lg p-4 ${tones[tone]}`} role={tone === 'error' ? 'alert' : 'note'}>

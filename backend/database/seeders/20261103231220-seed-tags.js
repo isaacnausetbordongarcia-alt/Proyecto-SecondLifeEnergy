@@ -11,7 +11,7 @@ module.exports = {
       { id: 5, name: "Principiante", slug: "principiante" },
     ]);
 
-    // Ajustar el autoincremento en PostgreSQL
+    // Reset the PostgreSQL auto-increment sequence
     if (queryInterface.sequelize.getDialect() === "postgres") {
       await queryInterface.sequelize.query(`
         SELECT setval(

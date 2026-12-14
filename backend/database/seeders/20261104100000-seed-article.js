@@ -5,7 +5,7 @@ module.exports = {
   async up(queryInterface) {
     const now = new Date();
 
-    // category_id: 1 Baterías, 2 Inversores y control, 3 Paneles, 4 Cableado y accesorios, 5 Kits
+    // category_id: 1 Batteries, 2 Inverters and control, 3 Panels, 4 Wiring and accessories, 5 Kits
     // created_by_id: 1 Admin, 2 Laura, 3 Carlos
     const articles = [
       { id: 1, category_id: 1, created_by_id: 1, name: "Módulo de batería 2ª vida Nissan Leaf 24 kWh", description: "Módulo de ion-litio procedente de vehículo eléctrico con un 78% de capacidad (SoH) verificado.", type: "battery", specifications: JSON.stringify({ chemistry: "NMC", nominalVoltage: "360V", capacityKWh: 24, soh: "78%" }), stock: 6, status: "available" },
@@ -24,7 +24,7 @@ module.exports = {
 
     await queryInterface.bulkInsert("articles", articles);
 
-    // Ajustar el autoincremento en PostgreSQL
+    // Reset the PostgreSQL auto-increment sequence
     if (queryInterface.sequelize.getDialect() === "postgres") {
       await queryInterface.sequelize.query(`
         SELECT setval(

@@ -24,8 +24,7 @@ module.exports = {
         onUpdate: "CASCADE",
         onDelete: "RESTRICT",
       },
-      // La FK a "answers" se añade en una migración posterior
-      // (answers todavía no existe y depende de questions).
+      // The FK to "answers" is added in a later migration (answers does not exist yet and depends on questions).
       accepted_answer_id: {
         type: Sequelize.INTEGER.UNSIGNED,
         allowNull: true,

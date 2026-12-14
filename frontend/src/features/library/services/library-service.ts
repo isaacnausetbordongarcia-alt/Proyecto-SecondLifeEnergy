@@ -4,7 +4,6 @@ import { DEMO_LIBRARY } from '../data/demo-library'
 import { safeResourceUrl } from '../../../utils/url'
 import type { LibraryResource, ResourceFormat } from '../types/library'
 
-// Correspondencia entre el campo `type` de la API y los formatos de la biblioteca.
 const FORMAT_BY_TYPE: Record<string, ResourceFormat> = {
     guide: 'guide',
     tutorial: 'guide',
@@ -23,7 +22,6 @@ const DIFFICULTY: Record<string, string> = {
     advanced: 'Nivel avanzado',
 }
 
-/** Convierte un recurso de la API al formato que pinta la biblioteca. */
 export function toLibraryResource(resource: Resource): LibraryResource {
     const topic = resource.topic.charAt(0).toUpperCase() + resource.topic.slice(1)
     return {

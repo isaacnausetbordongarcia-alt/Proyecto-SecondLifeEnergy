@@ -7,7 +7,6 @@ import ProcessSteps from '../components/ProcessSteps'
 import SimulatorCard from '../components/SimulatorCard'
 import { SIMULATORS, SIMULATOR_LINKS } from '../data/simulators'
 
-/** Página Simuladores: herramientas externas (CircuitJS1 y Wokwi) y cómo acompañarlas con la biblioteca. */
 export default function SimulatorsPage() {
     return (
         <div className="flex flex-col gap-8">

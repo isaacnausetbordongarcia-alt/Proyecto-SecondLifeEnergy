@@ -7,7 +7,6 @@ const STYLES: Record<Availability, { label: string; tone: PillTone }> = {
     out: { label: 'Agotado', tone: 'error' },
 }
 
-/** Disponibilidad del material ("Disponible", "Pocas unidades", "Agotado"). */
 export default function AvailabilityBadge({ availability }: { availability: Availability }) {
     const { label, tone } = STYLES[availability]
     return <StatusPill tone={tone}>{label}</StatusPill>

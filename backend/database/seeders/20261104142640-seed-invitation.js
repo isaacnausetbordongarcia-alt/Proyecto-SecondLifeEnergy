@@ -4,7 +4,7 @@
 module.exports = {
   async up(queryInterface) {
     const now = new Date();
-    const expiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000); // Para que caduque en 7 días
+    const expiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000); // Expires in 7 days
 
     await queryInterface.bulkInsert("invitations", [
       { id: 1, invited_by_id: 1, role_id: 1, email: "user1@example.com", token_hash: "hash-pendiente-user1", expires_at: expiresAt, used_at: null, created_at: now },
@@ -13,7 +13,7 @@ module.exports = {
       { id: 4, invited_by_id: 4, role_id: 4, email: "user4@example.com", token_hash: "hash-pendiente-user4", expires_at: expiresAt, used_at: null, created_at: now },
     ]);
 
-    // Ajustar el autoincremento en PostgreSQL
+    // Reset the PostgreSQL auto-increment sequence
     if (queryInterface.sequelize.getDialect() === "postgres") {
       await queryInterface.sequelize.query(`
         SELECT setval(

@@ -3,8 +3,7 @@ import type { LibraryResource } from '../types/library'
 
 const DEMO_PDF = '/recursos/guia-demostracion.pdf'
 
-// Recursos de demostración (los del diseño de Figma).
-// Se usan cuando la API no está disponible o el visitante no ha iniciado sesión.
+// Demo resources, used when the API is unavailable or the visitor is not signed in.
 export const DEMO_LIBRARY: LibraryResource[] = [
     {
         id: 1,

@@ -1,10 +1,10 @@
 export interface Article {
     id: number
     categoryId: number
-    createdById: number         // quién lo creó
+    createdById: number
     name: string
     description?: string | null
-    type: string                // kit o componente
+    type: string
     specifications?: string | null
     stock: number
     status: string
@@ -12,7 +12,7 @@ export interface Article {
     updatedAt?: string
 }
 
-// createdById lo asigna el backend a partir del token
+// createdById is set by the backend from the token
 export interface ArticlePayload {
     categoryId: number
     name: string

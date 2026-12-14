@@ -15,7 +15,7 @@ export function validate(values: ContactValues): ContactErrors {
     return errors
 }
 
-/** Estado y validación del formulario de contacto. Es de demostración: no envía datos a ningún servidor. */
+/** Demo only: no data is sent to any server. */
 export function useContactForm() {
     const [values, setValues] = useState<ContactValues>(EMPTY)
     const [touched, setTouched] = useState<Partial<Record<ContactField, boolean>>>({})
@@ -23,7 +23,7 @@ export function useContactForm() {
     const [status, setStatus] = useState<SubmitStatus>('idle')
 
     const allErrors = validate(values)
-    // Solo se muestran los errores de los campos ya visitados o tras intentar enviar.
+    // Only show errors for touched fields or after a submit attempt.
     const errors: ContactErrors = {}
     for (const field of FIELD_ORDER) {
         if (allErrors[field] && (touched[field] || submitted)) errors[field] = allErrors[field]
@@ -49,7 +49,6 @@ export function useContactForm() {
         }
 
         setStatus('sending')
-        // Formulario de demostración: no se transmiten datos reales.
         await new Promise(resolve => setTimeout(resolve, 700))
         setStatus('sent')
     }

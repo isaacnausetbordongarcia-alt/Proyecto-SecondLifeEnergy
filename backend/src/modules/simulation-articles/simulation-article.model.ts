@@ -34,7 +34,7 @@ SimulationArticles.init(
     },
     {
         sequelize,
-        tableName: "SimulationArticles",
+        tableName: "simulation_articles",
         timestamps: false,
     }
 );

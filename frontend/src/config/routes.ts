@@ -1,6 +1,6 @@
 import type { SectionTone } from '../components/ui/sectionTheme'
 
-// Rutas de la aplicación en un único sitio: el menú, el pie y el router las leen de aquí.
+// Single source of app routes: the menu, footer and router all read from here.
 export const ROUTES = {
     home: '/',
     catalog: '/catalogo',
@@ -21,7 +21,6 @@ export interface NavLinkItem {
     label: string
 }
 
-/** Menú principal de la cabecera. */
 export const MAIN_NAV: NavLinkItem[] = [
     { to: ROUTES.home, label: 'Inicio' },
     { to: ROUTES.catalog, label: 'Catálogo' },
@@ -31,7 +30,6 @@ export const MAIN_NAV: NavLinkItem[] = [
     { to: ROUTES.project, label: 'Proyecto y contacto' },
 ]
 
-/** Columnas de enlaces del pie de página. */
 export const FOOTER_NAV: { title: string; links: NavLinkItem[] }[] = [
     {
         title: 'Explorar',
@@ -55,7 +53,6 @@ export const FOOTER_NAV: { title: string; links: NavLinkItem[] }[] = [
     },
 ]
 
-/** Color de cada sección (ver `components/ui/sectionTheme.ts`). Lo usan el menú, las tarjetas y las cabeceras. */
 export const SECTION_TONE: Record<string, SectionTone> = {
     [ROUTES.home]: 'navy',
     [ROUTES.catalog]: 'green',
@@ -64,3 +61,42 @@ export const SECTION_TONE: Record<string, SectionTone> = {
     [ROUTES.forum]: 'navy',
     [ROUTES.project]: 'slate',
 }
+
+export interface AdminLink {
+    /** Path relative to /admin. */
+    path: string
+    /** API resource; the section is shown if the user has `<resource>:read`. */
+    resource: string
+    label: string
+}
+
+export const ADMIN_NAV: { title: string; links: AdminLink[] }[] = [
+    {
+        title: 'Gestión de accesos',
+        links: [
+            { path: 'users', resource: 'user', label: 'Usuarios' },
+            { path: 'roles', resource: 'role', label: 'Roles' },
+            { path: 'permissions', resource: 'permission', label: 'Permisos' },
+            { path: 'user-role', resource: 'user-role', label: 'Usuarios y roles' },
+            { path: 'role-permissions', resource: 'role-permission', label: 'Permisos por rol' },
+            { path: 'invitations', resource: 'invitation', label: 'Invitaciones' },
+        ],
+    },
+    {
+        title: 'Catálogo',
+        links: [
+            { path: 'requests', resource: 'request', label: 'Solicitudes' },
+            { path: 'kit-components', resource: 'kit-component', label: 'Componentes del kit' },
+            { path: 'article-image', resource: 'article-image', label: 'Imágenes' },
+            { path: 'stock-movements', resource: 'stock-movement', label: 'Movimientos de stock' },
+        ],
+    },
+    {
+        title: 'Contenido',
+        links: [
+            { path: 'tags', resource: 'tag', label: 'Etiquetas' },
+            { path: 'simulations', resource: 'simulation', label: 'Simulaciones' },
+            { path: 'forum-categories', resource: 'forum-category', label: 'Categorías del foro' },
+        ],
+    },
+]

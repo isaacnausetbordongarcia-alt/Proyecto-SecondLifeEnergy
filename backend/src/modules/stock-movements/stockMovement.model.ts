@@ -8,7 +8,7 @@ import {
 
 import { sequelize } from "../../config/database.js";
 
-// El ERD define type como string; estos valores son una propuesta //<--- esto se lo preguntamos a tibu xk la ia no para decirme de usar esto
+// The ERD defines type as a string; these values are a proposal
 export const STOCK_MOVEMENT_TYPES = ["in", "out", "adjustment"] as const;
 
 export type StockMovementType = (typeof STOCK_MOVEMENT_TYPES)[number];

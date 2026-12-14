@@ -7,12 +7,12 @@ const router = Router();
 
 router.use(bearerAuth);
 
-// Tags de un recurso
-router.get("/resources/:resourceId/tags", authorize("resource-tag:read"), ResourceTagController.getTagsByResource);
-router.post("/resources/:resourceId/tags/:tagId", authorize("resource-tag:create"), ResourceTagController.link);
-router.delete("/resources/:resourceId/tags/:tagId", authorize("resource-tag:delete"), ResourceTagController.unlink);
-
-// Recursos que tienen un tag
-router.get("/tags/:tagId/resources", authorize("resource-tag:read"), ResourceTagController.getResourcesByTag);
+router.get("/", authorize("resource-tag:read"), ResourceTagController.findAll);
+router.get("/resource/:resourceId", authorize("resource-tag:read"), ResourceTagController.findTagsByResource);
+router.get("/tag/:tagId", authorize("resource-tag:read"), ResourceTagController.findResourcesByTag);
+router.get("/:resourceId/:tagId", authorize("resource-tag:read"), ResourceTagController.findById);
+router.post("/", authorize("resource-tag:create"), ResourceTagController.create);
+router.put("/:resourceId/:tagId", authorize("resource-tag:update"), ResourceTagController.update);
+router.delete("/:resourceId/:tagId", authorize("resource-tag:delete"), ResourceTagController.delete);
 
 export default router;

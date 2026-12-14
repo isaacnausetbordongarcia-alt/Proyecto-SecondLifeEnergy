@@ -13,19 +13,19 @@ import ResourceFilters, { type ResourceFilterValues } from '../components/Resour
 import { stagger } from '../../../utils/stagger'
 
 const FILTER_KEYS = ['q', 'formato', 'material'] as const
-const OPEN_PARAM = 'recurso' // ?recurso=1 → recurso abierto (enlace compartible)
+const OPEN_PARAM = 'recurso' // ?recurso=1 → open resource (shareable link)
 
 function applyFilters(items: LibraryResource[], { q, formato, material }: ResourceFilterValues) {
     return items.filter(
         item =>
-            // Un formato desconocido en la URL se ignora (el desplegable mostraría "Todos" con 0 resultados).
+            // An unknown format in the URL is ignored.
             (!Object.hasOwn(FORMAT_LABELS, formato) || item.format === formato) &&
             (!material || item.relatedMaterial === material) &&
             matches(`${item.title} ${item.summary} ${item.meta}`, q),
     )
 }
 
-/** Página Biblioteca de recursos (HU-07). Filtros y recurso abierto viven en la URL. */
+/** Filters and the open resource live in the URL. */
 export default function LibraryPage() {
     const filters = useUrlFilters(FILTER_KEYS)
     const library = useLibrary()
@@ -46,8 +46,7 @@ export default function LibraryPage() {
                 breadcrumb={[{ label: 'Inicio', to: ROUTES.home }, { label: 'Biblioteca de recursos' }]}
             />
 
-            {/* La clave incluye los materiales: el desplegable se rellena al terminar de cargar y, sin esto,
-                no mostraría el material que ya viene filtrado en la URL (y al buscar se perdería). */}
+            {/* The key includes the materials: the dropdown fills after loading and would otherwise lose the material filtered in the URL. */}
             <ResourceFilters
                 key={`${filters.formKey}|${materials.join(',')}`}
                 values={filters.values}
@@ -83,7 +82,7 @@ export default function LibraryPage() {
                 ))}
             </ul>
 
-            {/* Recurso abierto en ventana emergente; `key` la reinicia si se abre otro */}
+            {/* `key` resets the dialog when another resource is opened */}
             {openResource && <ResourceDetail key={openResource.id} resource={openResource} onClose={() => filters.setParam(OPEN_PARAM, null)} />}
         </div>
     )

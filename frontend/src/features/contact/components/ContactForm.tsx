@@ -13,7 +13,6 @@ const REASON_OPTIONS = [
     ...CONTACT_REASONS.map(reason => ({ value: reason, label: reason })),
 ]
 
-/** Formulario de contacto con validación al salir de cada campo y al enviar. */
 export default function ContactForm() {
     const form = useContactForm()
     const { values, errors, status } = form

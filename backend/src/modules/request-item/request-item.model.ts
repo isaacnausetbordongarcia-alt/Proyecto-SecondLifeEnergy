@@ -51,7 +51,7 @@ RequestItem.init(
     {
         sequelize,
 
-        tableName: "RequestItems",
+        tableName: "request_items",
 
         timestamps: false,
     }

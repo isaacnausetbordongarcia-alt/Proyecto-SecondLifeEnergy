@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { clearSession, getSession, SESSION_EVENT } from '../services/session'
 
-/** Devuelve la sesión actual, se actualiza al iniciar/cerrar sesión y la cierra al caducar. */
 export function useSession() {
     const [session, setSession] = useState(getSession)
 

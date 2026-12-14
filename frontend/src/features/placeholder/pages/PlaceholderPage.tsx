@@ -9,26 +9,22 @@ import { ROUTES } from '../../../config/routes'
 
 interface PlaceholderPageProps {
     title: string
-    /** Qué contendrá la página cuando esté lista. */
     description?: string
     icon?: IconName
-    /** Color de la sección (el mismo del menú y de las tarjetas del Inicio). */
     tone?: SectionTone
-    /** Página de error 404 en lugar de "Próximamente". */
+    /** Render a 404 page instead of "Próximamente". */
     notFound?: boolean
 }
 
-// Secciones que ya funcionan, para que el visitante no se quede sin salida.
 const AVAILABLE = [
     { label: 'Explorar kits y componentes', section: 'Catálogo', to: ROUTES.catalog },
     { label: 'Consultar guías, PDF y vídeos', section: 'Biblioteca de recursos', to: ROUTES.resources },
 ]
 
-/** Página provisional (secciones aún sin diseño) y página de "no encontrada". */
 export default function PlaceholderPage({ title, description, icon = 'info', tone = 'slate', notFound = false }: PlaceholderPageProps) {
     const theme = SECTION_THEME[notFound ? 'navy' : tone]
     const { pathname } = useLocation()
-    // En la administración no se ofrecen enlaces a la parte pública: sacarían al usuario del panel.
+    // No links to the public site inside admin: they would take the user out of the panel.
     const inAdmin = pathname.startsWith(ROUTES.admin)
     const links = inAdmin ? [] : AVAILABLE.filter(link => link.to !== pathname)
 

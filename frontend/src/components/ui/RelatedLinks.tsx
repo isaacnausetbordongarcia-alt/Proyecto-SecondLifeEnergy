@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import type { RelatedLink } from '../../types/links'
 import Icon, { type IconName } from './Icon'
 
-// Icono según la sección a la que lleva el enlace, para saber adónde vas antes de pulsar.
 const SECTION_ICONS: Record<string, IconName> = {
     Catálogo: 'box',
     'Biblioteca de recursos': 'book',
@@ -10,7 +9,6 @@ const SECTION_ICONS: Record<string, IconName> = {
     Foro: 'chat',
 }
 
-/** Enlaces relacionados como filas pulsables: icono de la sección, título, sección y flecha. */
 export default function RelatedLinks({ links }: { links: RelatedLink[] }) {
     return (
         <ul className="flex flex-col gap-2">

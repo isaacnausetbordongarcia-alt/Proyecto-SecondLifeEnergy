@@ -5,7 +5,7 @@ module.exports = {
   async up(queryInterface, Sequelize) {
     const now = new Date();
 
-    // Requiere los questions 1 y 2 y users 1 y 3
+    // Requires questions 1 and 2 and users 1 and 3
     await queryInterface.bulkInsert("answers", [
       {
         id: 1,

@@ -1,82 +1,146 @@
-import { Request, Response } from "express";
-import { ForeignKeyConstraintError, ValidationError } from "sequelize";
+import { Request, Response, NextFunction } from "express";
 import { ResourceTagService } from "./resource-tag.service.js";
 
-function handleError(res: Response, error: unknown) {
-    if (error instanceof ForeignKeyConstraintError) {
-        return res.status(400).json({ message: "El recurso o el tag no existe" });
-    }
-    if (error instanceof ValidationError) {
-        return res.status(400).json({ message: error.errors.map((e) => e.message) });
-    }
-    console.error(error);
-    return res.status(500).json({ message: "Error interno del servidor" });
-}
-
-function parsePositiveInt(value: string | string[] | undefined): number | null {
-    const raw = Array.isArray(value) ? value[0] : value;
-    const n = Number(raw);
-    return Number.isInteger(n) && n > 0 ? n : null;
+function parsePositiveInt(value: unknown): number | null {
+  const raw = Array.isArray(value) ? value[0] : value;
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0 ? n : null;
 }
 
 export class ResourceTagController {
-    static async getTagsByResource(req: Request, res: Response) {
-        try {
-            const resourceId = parsePositiveInt(req.params.resourceId);
-            if (!resourceId) return res.status(400).json({ message: "ID de recurso no válido" });
 
-            const tags = await ResourceTagService.getTagsByResource(resourceId);
-            return res.json(tags);
-        } catch (error) {
-            return handleError(res, error);
-        }
+  static async findAll(req: Request, res: Response, next: NextFunction) {
+    try {
+      const links = await ResourceTagService.findAll();
+      return res.json(links);
+    } catch (error) {
+      next(error);
     }
+  }
 
-    static async getResourcesByTag(req: Request, res: Response) {
-        try {
-            const tagId = parsePositiveInt(req.params.tagId);
-            if (!tagId) return res.status(400).json({ message: "ID de tag no válido" });
 
-            const resources = await ResourceTagService.getResourcesByTag(tagId);
-            return res.json(resources);
-        } catch (error) {
-            return handleError(res, error);
-        }
+  static async findById(req: Request, res: Response, next: NextFunction) {
+    try {
+      const resourceId = parsePositiveInt(req.params.resourceId);
+      const tagId = parsePositiveInt(req.params.tagId);
+      if (!resourceId || !tagId) {
+        return res.status(400).json({ message: "Invalid IDs" });
+      }
+
+      const link = await ResourceTagService.findById(resourceId, tagId);
+      if (!link) return res.status(404).json({ message: "Link not found" });
+
+      return res.json(link);
+    } catch (error) {
+      next(error);
     }
+  }
 
-    static async link(req: Request, res: Response) {
-        try {
-            const resourceId = parsePositiveInt(req.params.resourceId);
-            const tagId = parsePositiveInt(req.params.tagId);
-            if (!resourceId || !tagId) {
-                return res.status(400).json({ message: "IDs no válidos" });
-            }
 
-            if (await ResourceTagService.exists(resourceId, tagId)) {
-                return res.status(409).json({ message: "El tag ya está asociado al recurso" });
-            }
+  static async findTagsByResource(req: Request, res: Response, next: NextFunction) {
+    try {
+      const resourceId = parsePositiveInt(req.params.resourceId);
+      if (!resourceId) return res.status(400).json({ message: "Invalid resource ID" });
 
-            const link = await ResourceTagService.link(resourceId, tagId);
-            return res.status(201).json(link);
-        } catch (error) {
-            return handleError(res, error);
-        }
+      const tags = await ResourceTagService.findTagsByResource(resourceId);
+      return res.json(tags);
+    } catch (error) {
+      next(error);
     }
+  }
 
-    static async unlink(req: Request, res: Response) {
-        try {
-            const resourceId = parsePositiveInt(req.params.resourceId);
-            const tagId = parsePositiveInt(req.params.tagId);
-            if (!resourceId || !tagId) {
-                return res.status(400).json({ message: "IDs no válidos" });
-            }
 
-            const removed = await ResourceTagService.unlink(resourceId, tagId);
-            if (!removed) return res.status(404).json({ message: "La asociación no existe" });
+  static async findResourcesByTag(req: Request, res: Response, next: NextFunction) {
+    try {
+      const tagId = parsePositiveInt(req.params.tagId);
+      if (!tagId) return res.status(400).json({ message: "Invalid tag ID" });
 
-            return res.status(204).send();
-        } catch (error) {
-            return handleError(res, error);
-        }
+      const resources = await ResourceTagService.findResourcesByTag(tagId);
+      return res.json(resources);
+    } catch (error) {
+      next(error);
     }
+  }
+
+
+  static async create(req: Request, res: Response, next: NextFunction) {
+    try {
+      const resourceId = parsePositiveInt(req.body.resourceId);
+      const tagId = parsePositiveInt(req.body.tagId);
+      if (!resourceId || !tagId) {
+        return res.status(400).json({ message: "resourceId and tagId are required" });
+      }
+
+      if (await ResourceTagService.findById(resourceId, tagId)) {
+        return res.status(409).json({ message: "The tag is already linked to the resource" });
+      }
+
+      const link = await ResourceTagService.create({ resourceId, tagId });
+      return res.status(201).json(link);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+
+  static async update(req: Request, res: Response, next: NextFunction) {
+    try {
+      const resourceId = parsePositiveInt(req.params.resourceId);
+      const tagId = parsePositiveInt(req.params.tagId);
+      if (!resourceId || !tagId) {
+        return res.status(400).json({ message: "Invalid IDs" });
+      }
+
+      const link = await ResourceTagService.findById(resourceId, tagId);
+      if (!link) return res.status(404).json({ message: "Link not found" });
+
+      const data: { resourceId?: number; tagId?: number } = {};
+
+      if (req.body.resourceId !== undefined) {
+        const parsed = parsePositiveInt(req.body.resourceId);
+        if (!parsed) return res.status(400).json({ message: "Invalid resourceId" });
+        data.resourceId = parsed;
+      }
+      if (req.body.tagId !== undefined) {
+        const parsed = parsePositiveInt(req.body.tagId);
+        if (!parsed) return res.status(400).json({ message: "Invalid tagId" });
+        data.tagId = parsed;
+      }
+      if (Object.keys(data).length === 0) {
+        return res.status(400).json({ message: "resourceId or tagId is required" });
+      }
+
+      const newResourceId = data.resourceId ?? resourceId;
+      const newTagId = data.tagId ?? tagId;
+      const changed = newResourceId !== resourceId || newTagId !== tagId;
+
+      if (changed && (await ResourceTagService.findById(newResourceId, newTagId))) {
+        return res.status(409).json({ message: "The tag is already linked to the resource" });
+      }
+
+      const updated = await ResourceTagService.update(link, data);
+      return res.json(updated);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+
+  static async delete(req: Request, res: Response, next: NextFunction) {
+    try {
+      const resourceId = parsePositiveInt(req.params.resourceId);
+      const tagId = parsePositiveInt(req.params.tagId);
+      if (!resourceId || !tagId) {
+        return res.status(400).json({ message: "Invalid IDs" });
+      }
+
+      const link = await ResourceTagService.findById(resourceId, tagId);
+      if (!link) return res.status(404).json({ message: "Link not found" });
+
+      await ResourceTagService.delete(link);
+      return res.status(204).send();
+    } catch (error) {
+      next(error);
+    }
+  }
 }

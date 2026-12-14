@@ -5,13 +5,11 @@ interface ArrowLinkProps {
     to: string
     children: string
     /**
-     * Si es true, el enlace "se estira" para cubrir su contenedor (que debe tener `relative`):
-     * toda la tarjeta se puede pulsar sin anidar enlaces ni repetir texto para lectores de pantalla.
+     * Stretches the link over its `relative` container so the whole card is clickable without nesting links.
      */
     stretched?: boolean
 }
 
-/** Enlace de texto con flecha ("Explorar materiales →"). Puede cubrir toda la tarjeta (`stretched`); la flecha avanza al pasar el ratón por ella. */
 export default function ArrowLink({ to, children, stretched = false }: ArrowLinkProps) {
     return (
         <Link

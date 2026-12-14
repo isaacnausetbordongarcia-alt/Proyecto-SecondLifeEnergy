@@ -4,11 +4,9 @@ interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
     id: string
     label: string
     hint?: string
-    /** Mensaje de error: pinta el campo en rojo y lo anuncia al lector de pantalla. */
     error?: string
 }
 
-/** Área de texto de varias líneas, con el mismo estilo que <TextField>. */
 export default function TextArea({ id, label, hint, error, required, className = '', ...props }: TextAreaProps) {
     const describedBy = [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined
 

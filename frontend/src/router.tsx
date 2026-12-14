@@ -1,18 +1,29 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom'
+import { createBrowserRouter } from 'react-router-dom'
 import { ROUTES } from './config/routes'
+import ArticleImagesPage from './features/article-image/pages/ArticleImagesPage'
 import LoginPage from './features/auth/pages/LoginPage'
 import CatalogPage from './features/catalog/pages/CatalogPage'
 import ContactPage from './features/contact/pages/ContactPage'
+import ForumCategoriesPage from './features/forum-category/pages/ForumCategoriesPage'
 import ForumPage from './features/forum/pages/ForumPage'
 import HomePage from './features/home/pages/HomePage'
 import InvitationPage from './features/invitation/pages/InvitationPage'
+import KitComponentsPage from './features/kit-component/pages/KitComponentsPage'
 import LibraryPage from './features/library/pages/LibraryPage'
+import PermissionsPage from './features/permissions/pages/PermissionsPage'
 import PlaceholderPage from './features/placeholder/pages/PlaceholderPage'
+import RequestsPage from './features/requests/pages/RequestsPage'
+import RolePermissionsPage from './features/role-permission/pages/RolePermissionsPage'
+import RolesPage from './features/role/pages/RolesPage'
+import SimulationsPage from './features/simulation/pages/SimulationsPage'
 import SimulatorsPage from './features/simulators/pages/SimulatorsPage'
+import StockMovementsPage from './features/stock-movement/pages/StockMovementsPage'
+import TagsPage from './features/tag/pages/TagsPage'
+import UserRolesPage from './features/user-role/pages/UserRolesPage'
+import UsersPage from './features/users/pages/UsersPage'
 import AdminLayout from './layouts/AdminLayout'
 import PublicLayout from './layouts/PublicLayout'
 
-// Mapa de rutas de la aplicación. Cada página nueva se registra aquí.
 export const router = createBrowserRouter([
     {
         element: <PublicLayout />,
@@ -35,15 +46,24 @@ export const router = createBrowserRouter([
         path: ROUTES.admin,
         element: <AdminLayout />,
         children: [
-            { index: true, element: <Navigate to="roles" replace /> },
-            { path: 'roles', element: <PlaceholderPage title="Roles" /> },
-            { path: 'permissions', element: <PlaceholderPage title="Permisos" /> },
-            { path: 'user-role', element: <PlaceholderPage title="Usuarios y roles" /> },
-            { path: 'role-permissions', element: <PlaceholderPage title="Permisos por rol" /> },
-            { path: 'kit-components', element: <PlaceholderPage title="Componentes del kit" /> },
-            { path: 'article-image', element: <PlaceholderPage title="Imágenes de artículos" /> },
+            // /admin index is handled by AdminLayout (first section the role can see)
+            // Access management
+            { path: 'users', element: <UsersPage /> },
+            { path: 'roles', element: <RolesPage /> },
+            { path: 'permissions', element: <PermissionsPage /> },
+            { path: 'user-role', element: <UserRolesPage /> },
+            { path: 'role-permissions', element: <RolePermissionsPage /> },
             { path: 'invitations', element: <InvitationPage /> },
-            { path: 'stock-movements', element: <PlaceholderPage title="Movimientos de stock" /> },
+            // Catalog
+            { path: 'requests', element: <RequestsPage /> },
+            { path: 'kit-components', element: <KitComponentsPage /> },
+            { path: 'article-image', element: <ArticleImagesPage /> },
+            { path: 'stock-movements', element: <StockMovementsPage /> },
+            // Content
+            { path: 'tags', element: <TagsPage /> },
+            { path: 'simulations', element: <SimulationsPage /> },
+            { path: 'forum-categories', element: <ForumCategoriesPage /> },
+            { path: '*', element: <PlaceholderPage title="Página no encontrada" notFound /> },
         ],
     },
 ])

@@ -11,7 +11,6 @@ export const CONTACT_REASONS = [
 
 export const MESSAGE_MAX_LENGTH = 1000
 
-/** Accesos rápidos de "Qué puede encontrar". */
 export const FIND_LINKS: RelatedLink[] = [
     { label: 'Materiales y fichas', section: 'Catálogo', to: ROUTES.catalog },
     { label: 'Guías y actividades', section: 'Biblioteca de recursos', to: ROUTES.resources },

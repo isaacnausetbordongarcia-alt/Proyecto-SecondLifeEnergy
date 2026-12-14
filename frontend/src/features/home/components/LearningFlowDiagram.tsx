@@ -17,10 +17,6 @@ const accents = {
     blue: 'border-brand-blue text-brand-blue',
 }
 
-/**
- * Esquema oscuro "Generación / Circuito / Medida" de la tarjeta del hero.
- * En móvil las cajas ocupan todo el ancho y "APRENDE" pasa abajo.
- */
 export default function LearningFlowDiagram() {
     return (
         <div className="flex flex-col gap-5 rounded-lg bg-ink p-4 lg:h-40 lg:p-5" aria-hidden="true">
@@ -32,7 +28,6 @@ export default function LearningFlowDiagram() {
                 {STEPS.map((step, index) => (
                     <div key={step.label} className="flex flex-1 items-center lg:flex-none">
                         {index > 0 && (
-                            // Conector con un destello que lo recorre (la energía pasa de un paso al siguiente)
                             <span className="relative h-0.5 w-4 shrink-0 overflow-hidden bg-brand-green/60 lg:w-11">
                                 <span
                                     className="absolute inset-y-0 left-0 hidden w-1/3 bg-white motion-safe:block motion-safe:animate-flow"

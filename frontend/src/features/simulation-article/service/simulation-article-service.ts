@@ -20,7 +20,7 @@ export const simulationArticleService = {
         body: JSON.stringify(data)
     }),
 
-    // clave compuesta (simulationId + articleId): no hay update, solo asignar o quitar
+    // Composite key (simulationId + articleId): no update, only assign or remove
     remove: (simulationId: number, articleId: number) => apiFetch<void>(`/simulation-articles/${simulationId}/${articleId}`, {
         headers: { 'Content-Type': 'application/json' },
         method: 'DELETE'

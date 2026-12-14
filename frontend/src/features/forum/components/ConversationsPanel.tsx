@@ -7,14 +7,12 @@ import ThreadCard from './ThreadCard'
 
 interface ConversationsPanelProps {
     threads: ForumThread[]
-    /** Tema elegido ("Todos los temas" si no hay filtro). */
     topicLabel: string
     loading: boolean
     error: string | null
     onRetry: () => void
 }
 
-/** Panel principal del foro: lista de conversaciones, o el estado de carga / error / vacío. */
 export default function ConversationsPanel({ threads, topicLabel, loading, error, onRetry }: ConversationsPanelProps) {
     return (
         <section aria-labelledby="forum-threads-title" className="flex min-w-0 flex-1 flex-col gap-5 rounded-lg border border-line bg-surface p-5 lg:p-6">

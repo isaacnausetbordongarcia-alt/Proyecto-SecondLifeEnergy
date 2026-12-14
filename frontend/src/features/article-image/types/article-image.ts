@@ -1,20 +1,17 @@
-// features/article-image/types/article-image.ts
+/** The API stores the image URL, not the file. */
 export interface ArticleImage {
     id: number
     articleId: number
-    filename: string | null   
-    url?: string                
-    alt?: string | null         
-    isMain?: boolean            
-    position?: number           
+    url: string
+    altText?: string | null
+    sortOrder: number
     createdAt?: string
     updatedAt?: string
 }
 
 export interface ArticleImagePayload {
     articleId: number
-    image?: File               
-    alt?: string | null
-    isMain?: boolean
-    position?: number
+    url: string
+    altText?: string | null
+    sortOrder?: number
 }

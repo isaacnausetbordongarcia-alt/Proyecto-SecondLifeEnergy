@@ -1,7 +1,6 @@
 import type { SVGProps } from 'react'
 
-// Iconos de trazo (24x24) usados en el diseño de Figma.
-// Se dibujan con `currentColor`, así que toman el color del texto del contenedor.
+// Stroke icons drawn with `currentColor`, so they inherit the text color.
 const PATHS = {
     box: 'M21 8 12 3 3 8v8l9 5 9-5V8ZM3 8l9 5 9-5M12 13v8',
     book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13',

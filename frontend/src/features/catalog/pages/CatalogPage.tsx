@@ -16,7 +16,7 @@ import RequestPanel from '../components/RequestPanel'
 import { stagger } from '../../../utils/stagger'
 
 const FILTER_KEYS = ['q', 'tipo'] as const
-const OPEN_PARAM = 'material' // ?material=1 → ficha abierta (enlace compartible)
+const OPEN_PARAM = 'material' // ?material=1 → open item (shareable link)
 
 function applyFilters(items: CatalogItem[], { query, kind }: CatalogFilterValues) {
     return items.filter(
@@ -24,10 +24,10 @@ function applyFilters(items: CatalogItem[], { query, kind }: CatalogFilterValues
     )
 }
 
-/** Página de Catálogo (HU-03 + HU-04). Filtros y ficha abierta viven en la URL: ?q=…&tipo=kit&material=1 */
+/** Filters and the open item live in the URL: ?q=…&tipo=kit&material=1 */
 export default function CatalogPage() {
     const filters = useUrlFilters(FILTER_KEYS)
-    // Un tipo desconocido en la URL (?tipo=xyz) se ignora: el desplegable mostraría "Todos" con 0 resultados.
+    // An unknown type in the URL (?tipo=xyz) is ignored.
     const kind = filters.values.tipo === 'kit' || filters.values.tipo === 'component' ? filters.values.tipo : ''
     const values: CatalogFilterValues = { query: filters.values.q, kind }
     const catalog = useCatalog()
@@ -48,7 +48,6 @@ export default function CatalogPage() {
                 breadcrumb={[{ label: 'Inicio', to: ROUTES.home }, { label: 'Catálogo' }]}
             />
 
-            {/* En escritorio este aviso está al final del panel "Mi solicitud" */}
             <div className="lg:hidden">
                 <Notice title="Materiales para su próximo proyecto">
                     Seleccione materiales para una solicitud simulada. No se realiza compra, cobro ni envío.
@@ -97,7 +96,7 @@ export default function CatalogPage() {
                         ))}
                     </ul>
 
-                    {/* Ficha en ventana emergente; `key` la reinicia si se abre otro material */}
+                    {/* `key` resets the dialog when another material is opened */}
                     {openItem && (
                         <MaterialDetail
                             key={openItem.id}

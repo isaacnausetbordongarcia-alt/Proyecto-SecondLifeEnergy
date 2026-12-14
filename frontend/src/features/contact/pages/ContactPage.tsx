@@ -4,7 +4,6 @@ import { ROUTES } from '../../../config/routes'
 import ContactForm from '../components/ContactForm'
 import { FIND_LINKS } from '../data/contact'
 
-/** Página Proyecto y contacto: formulario de consulta y accesos rápidos al resto de secciones. */
 export default function ContactPage() {
     return (
         <div className="flex flex-col gap-8">
