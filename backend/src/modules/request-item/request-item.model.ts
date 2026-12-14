@@ -39,7 +39,7 @@ RequestItem.init(
         articleId: {
             type: DataTypes.INTEGER.UNSIGNED,
             allowNull: false,
-            references: { model: "Articles", key: "id" },
+            references: { model: "articles", key: "id" },
         },
 
         quantity: {
