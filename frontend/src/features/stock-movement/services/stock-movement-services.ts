@@ -1,33 +1,18 @@
-// features/stock-movements/services/stock-movement.service.ts
 import { apiFetch } from '../../../services/api'
 import type { StockMovement, StockMovementPayload } from '../types/stock-movement'
 
+const headers = { 'Content-Type': 'application/json' }
+
+// Stock movements are a history log: the API only allows listing and creating them.
 export const stockMovementService = {
 
-    getAll: () => apiFetch<StockMovement[]>('/stock-movements', {
-        headers: { 'Content-Type': 'application/json' },
-        method: 'GET'
-    }),
+    getAll: () => apiFetch<StockMovement[]>('/stock-movements', { headers, method: 'GET' }),
 
-    getByArticle: (articleId: number) => apiFetch<StockMovement[]>(`/stock-movements?articleId=${articleId}`, {
-        headers: { 'Content-Type': 'application/json' },
-        method: 'GET'
-    }),
+    getByArticle: (articleId: number) => apiFetch<StockMovement[]>(`/stock-movements?articleId=${articleId}`, { headers, method: 'GET' }),
 
     create: (data: StockMovementPayload) => apiFetch<StockMovement>('/stock-movements', {
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         method: 'POST',
-        body: JSON.stringify(data)
-    }),
-
-    update: (id: number, data: Partial<StockMovementPayload>) => apiFetch<StockMovement>(`/stock-movements/${id}`, {
-        headers: { 'Content-Type': 'application/json' },
-        method: 'PUT',
-        body: JSON.stringify(data)
-    }),
-
-    remove: (id: number) => apiFetch<void>(`/stock-movements/${id}`, {
-        headers: { 'Content-Type': 'application/json' },
-        method: 'DELETE'
+        body: JSON.stringify(data),
     }),
 }

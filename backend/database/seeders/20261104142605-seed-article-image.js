@@ -9,7 +9,7 @@ module.exports = {
       { id: 4, article_id: 4, url: "image4.jpg", alt_text: "Image 4", sort_order: 4 },
     ]);
 
-    // Ajustar el autoincremento en PostgreSQL
+    // Reset the PostgreSQL auto-increment sequence
     if (queryInterface.sequelize.getDialect() === "postgres") {
       await queryInterface.sequelize.query(`
         SELECT setval(

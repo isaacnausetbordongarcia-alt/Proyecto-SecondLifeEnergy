@@ -1,30 +1,19 @@
-// services/role-permission.service.ts
 import { apiFetch } from '../../../services/api'
 import type { RolePermission } from '../types/role-permission'
 
+const headers = { 'Content-Type': 'application/json' }
+
+// The API cannot update an assignment: delete it and create a new one.
 export const rolePermissionService = {
 
-    getAll: () => apiFetch<RolePermission[]>('/role-permissions', {
-        headers: { 'Content-Type': 'application/json' },
-        method: 'GET'
-    }),
+    getAll: () => apiFetch<RolePermission[]>('/role-permissions', { headers, method: 'GET' }),
 
     create: (data: RolePermission) => apiFetch<RolePermission>('/role-permissions', {
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         method: 'POST',
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
     }),
 
-    update: (roleId: number, permissionId: number, newPermissionId: number) =>
-        apiFetch<RolePermission>(`/role-permissions/${roleId}/${permissionId}`, {
-            headers: { 'Content-Type': 'application/json' },
-            method: 'PUT',
-            body: JSON.stringify({ permissionId: newPermissionId })
-        }),
-
     remove: (roleId: number, permissionId: number) =>
-        apiFetch<void>(`/role-permissions/${roleId}/${permissionId}`, {
-            headers: { 'Content-Type': 'application/json' },
-            method: 'DELETE'
-        }),
+        apiFetch<void>(`/role-permissions/${roleId}/${permissionId}`, { headers, method: 'DELETE' }),
 }

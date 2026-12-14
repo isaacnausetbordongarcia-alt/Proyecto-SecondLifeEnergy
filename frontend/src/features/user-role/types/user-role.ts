@@ -1,21 +1,11 @@
-export interface Role {
-  id: number;
-  name: string;
-  description?: string | null;
-}
-
-export interface Permission {
-  id: number;
-  code: string;            // p. ej. "users.read"
-  description: string | null;
-}
-
+/** Composite key: userId + roleId. */
 export interface UserRole {
-  userId: number;
-  roleId: number;
+    userId: number
+    roleId: number
+    assignedAt?: string
 }
 
-export interface RolePermissionsPayload {
-  roleId: number;
-  permissionIds: number[];
+export interface UserRolePayload {
+    userId: number
+    roleId: number
 }

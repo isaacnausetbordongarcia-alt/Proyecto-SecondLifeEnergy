@@ -4,7 +4,7 @@ const bcrypt = require("bcryptjs");
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface) {
-    // Ids fijos: el resto de seeders usa los usuarios 1 a 4
+    // Fixed ids: other seeders use users 1 to 4
     await queryInterface.bulkInsert("users", [
       { id: 1, name: "Admin", email: "admin@secondlifeenergy.com", password_hash: await bcrypt.hash("mysecret", 12), is_active: true },
       { id: 2, name: "Profesor", email: "profesor@secondlifeenergy.com", password_hash: await bcrypt.hash("mysecret", 12), is_active: true },
@@ -12,7 +12,7 @@ module.exports = {
       { id: 4, name: "Ana Usuaria", email: "ana@secondlifeenergy.com", password_hash: await bcrypt.hash("mysecret", 12), is_active: false },
     ]);
 
-    // Ajustar el autoincremento en PostgreSQL
+    // Reset the PostgreSQL auto-increment sequence
     if (queryInterface.sequelize.getDialect() === "postgres") {
       await queryInterface.sequelize.query(`
         SELECT setval(

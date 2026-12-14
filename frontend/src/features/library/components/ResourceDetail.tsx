@@ -12,7 +12,6 @@ import ContinueLearning from './ContinueLearning'
 import FormatIcon from './FormatIcon'
 import ResourcePreview from './ResourcePreview'
 
-// Enlaces por defecto cuando el recurso no trae los suyos.
 const DEFAULT_RELATED = [
     { label: 'Materiales relacionados', section: 'Catálogo', to: ROUTES.catalog },
     { label: 'Practicar el circuito', section: 'Simuladores', to: ROUTES.simulators },
@@ -24,10 +23,6 @@ interface ResourceDetailProps {
     onClose: () => void
 }
 
-/**
- * "Recurso abierto" en una ventana emergente, organizado en bloques que se leen de un vistazo:
- * cabecera (formato + título) → objetivo → paso a paso → aviso de seguridad → continuar aprendiendo → acciones.
- */
 export default function ResourceDetail({ resource, onClose }: ResourceDetailProps) {
     const format = FORMAT_LABELS[resource.format]
     const detail = resource.detail ?? {
@@ -43,7 +38,6 @@ export default function ResourceDetail({ resource, onClose }: ResourceDetailProp
 
     return (
         <Modal labelledBy="resource-detail-title" size="lg" onClose={onClose}>
-            {/* Cabecera fija: qué es (formato) y cómo se llama */}
             <div className="sticky top-0 z-10 flex flex-col gap-3 border-b border-line bg-surface px-5 pt-3 pb-4 lg:px-7 lg:pt-6">
                 <span className="mx-auto h-1 w-10 rounded-full bg-line lg:hidden" aria-hidden="true" />
                 <div className="flex items-start justify-between gap-4">
@@ -74,7 +68,6 @@ export default function ResourceDetail({ resource, onClose }: ResourceDetailProp
             </div>
 
             <div className="grid gap-6 px-5 py-5 lg:grid-cols-[1fr_300px] lg:gap-8 lg:px-7 lg:py-6">
-                {/* Columna principal: qué vas a conseguir y cómo */}
                 <div className="flex flex-col gap-6">
                     <DetailSection icon="target" title="Objetivo">
                         <p className="text-base leading-6 text-ink">{detail.objective}</p>
@@ -95,7 +88,6 @@ export default function ResourceDetail({ resource, onClose }: ResourceDetailProp
                     <SafetyNote>Prepare el material, revise las indicaciones de seguridad y trabaje con supervisión docente.</SafetyNote>
                 </div>
 
-                {/* Columna lateral: miniatura (solo escritorio) y adónde ir después */}
                 <div className="flex flex-col gap-6">
                     <div className="hidden lg:block">
                         <ResourcePreview kicker={detail.kicker} title={detail.previewTitle} steps={[]} />
@@ -104,7 +96,6 @@ export default function ResourceDetail({ resource, onClose }: ResourceDetailProp
                 </div>
             </div>
 
-            {/* Pie fijo con las acciones del recurso */}
             <div className="sticky bottom-0 flex flex-col gap-2 border-t border-line bg-surface px-5 py-4 lg:flex-row lg:items-center lg:gap-4 lg:px-7">
                 {resource.url ? (
                     <>

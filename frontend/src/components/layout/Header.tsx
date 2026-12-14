@@ -20,21 +20,14 @@ function LoginLink() {
     )
 }
 
-/**
- * Cabecera pública.
- * - Escritorio (xl): logo + menú horizontal + acceso.
- * - Móvil: logo + botón de menú; debajo, la sección actual y el acceso.
- */
 export default function Header() {
     const { pathname } = useLocation()
-    // Guardamos en qué página se abrió el menú: al cambiar de página (logo, "Iniciar sesión",
-    // botón Atrás…) deja de coincidir y el menú se cierra solo, sin necesidad de un efecto.
+    // Remember which page the menu was opened on: any navigation closes it without needing an effect.
     const [openAt, setOpenAt] = useState<string | null>(null)
     const open = openAt === pathname
     const close = () => setOpenAt(null)
     const current = MAIN_NAV.find(item => item.to === pathname)
 
-    // Cerrar el menú con Escape (accesibilidad de teclado).
     useEffect(() => {
         if (!open) return
         const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpenAt(null)
@@ -69,7 +62,6 @@ export default function Header() {
                 </button>
             </div>
 
-            {/* Barra secundaria (solo móvil): sección actual + acceso */}
             <div className="flex items-center justify-between border-t border-line px-5 py-3 sm:px-8 xl:hidden">
                 <span className={`flex items-center gap-2 text-sm font-semibold ${SECTION_THEME[SECTION_TONE[pathname] ?? 'blue'].text}`}>
                     {current && <span className={`size-2 rounded-full ${SECTION_THEME[SECTION_TONE[pathname] ?? 'blue'].bar}`} aria-hidden="true" />}

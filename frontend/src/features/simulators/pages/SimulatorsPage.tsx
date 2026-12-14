@@ -1,35 +1,43 @@
-import PageIntro from '../../../components/layout/PageIntro'
-import InfoBanner from '../../../components/ui/InfoBanner'
-import { SIMULATORS } from '../data/simulators'
-import SimulatorCard from '../components/SimulatorCard'
+import Notice from '../../../components/ui/Notice'
+import PageHeader from '../../../components/ui/PageHeader'
+import RelatedLinks from '../../../components/ui/RelatedLinks'
+import { ROUTES } from '../../../config/routes'
+import { stagger } from '../../../utils/stagger'
 import ProcessSteps from '../components/ProcessSteps'
-import SimulatorLinks from '../components/SimulatorLinks'
+import SimulatorCard from '../components/SimulatorCard'
+import { SIMULATORS, SIMULATOR_LINKS } from '../data/simulators'
 
-interface SimulatorsPageProps {
-    /** Navega a otra sección pública: 'recursos', 'foro', ... */
-    onNavigate: (target: string) => void
-}
-
-export default function SimulatorsPage({ onNavigate }: SimulatorsPageProps) {
+export default function SimulatorsPage() {
     return (
-        <main className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 lg:px-12 lg:pb-24">
-            <PageIntro
+        <div className="flex flex-col gap-8">
+            <PageHeader
                 title="Simuladores"
-                description="Elige una herramienta y acompaña la simulación con una práctica de la biblioteca de recursos."
+                icon="cpu"
+                tone="amber"
+                description="Elija una herramienta y acompañe la simulación con una práctica de la biblioteca de recursos."
+                breadcrumb={[{ label: 'Inicio', to: ROUTES.home }, { label: 'Simuladores' }]}
             />
 
-            <InfoBanner title="Herramientas externas">
+            <Notice title="Herramientas externas">
                 CircuitJS1 (Falstad) y Wokwi se abren fuera de Second Life Energy, en otra pestaña. Sus condiciones y funciones dependen de cada sitio.
-            </InfoBanner>
+            </Notice>
 
-            <div className="mt-6 grid gap-6 lg:grid-cols-2">
-                {SIMULATORS.map(simulator => (
-                    <SimulatorCard key={simulator.id} simulator={simulator} onNavigate={onNavigate} />
+            <ul className="grid gap-6 lg:grid-cols-2">
+                {SIMULATORS.map((simulator, index) => (
+                    <li key={simulator.id} className="motion-safe:animate-fade-up" style={stagger(index)}>
+                        <SimulatorCard simulator={simulator} />
+                    </li>
                 ))}
-            </div>
+            </ul>
 
-            <div className="mt-8"><ProcessSteps /></div>
-            <div className="mt-6"><SimulatorLinks onNavigate={onNavigate} /></div>
-        </main>
+            <ProcessSteps />
+
+            <section aria-labelledby="simulator-links-title" className="flex flex-col gap-3">
+                <h2 id="simulator-links-title" className="text-sm font-semibold text-ink">Secciones relacionadas</h2>
+                <div className="max-w-2xl">
+                    <RelatedLinks links={SIMULATOR_LINKS} />
+                </div>
+            </section>
+        </div>
     )
 }

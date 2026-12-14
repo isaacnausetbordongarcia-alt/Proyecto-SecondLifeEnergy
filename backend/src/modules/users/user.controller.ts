@@ -67,7 +67,7 @@ export class UserController {
                 isActive,
             });
 
-            // No devolvemos el hash de la contraseña.
+            // Never return the password hash.
             const { passwordHash: _hash, ...safeUser } = user.toJSON();
 
             res.status(201).json(safeUser);

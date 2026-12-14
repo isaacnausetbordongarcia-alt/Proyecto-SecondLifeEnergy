@@ -7,14 +7,15 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export function validate(values: ContactValues): ContactErrors {
     const errors: ContactErrors = {}
-    if (values.name.trim().length < 2) errors.name = 'Escribe tu nombre (mínimo 2 caracteres).'
-    if (!values.email.trim()) errors.email = 'Escribe tu correo electrónico.'
-    else if (!EMAIL_RE.test(values.email.trim())) errors.email = 'Revisa el formato del correo, por ejemplo nombre@dominio.com.'
-    if (values.message.trim().length < 10) errors.message = 'Cuéntanos tu duda con al menos 10 caracteres.'
-    if (!values.consent) errors.consent = 'Debes aceptar el tratamiento de tus datos para enviar la consulta.'
+    if (values.name.trim().length < 2) errors.name = 'Indique su nombre (mínimo 2 caracteres).'
+    if (!values.email.trim()) errors.email = 'Indique su correo electrónico.'
+    else if (!EMAIL_RE.test(values.email.trim())) errors.email = 'Revise el formato del correo, por ejemplo nombre@dominio.com.'
+    if (values.message.trim().length < 10) errors.message = 'Describa su consulta con al menos 10 caracteres.'
+    if (!values.consent) errors.consent = 'Debe aceptar el tratamiento de sus datos para enviar la consulta.'
     return errors
 }
 
+/** Demo only: no data is sent to any server. */
 export function useContactForm() {
     const [values, setValues] = useState<ContactValues>(EMPTY)
     const [touched, setTouched] = useState<Partial<Record<ContactField, boolean>>>({})
@@ -22,7 +23,7 @@ export function useContactForm() {
     const [status, setStatus] = useState<SubmitStatus>('idle')
 
     const allErrors = validate(values)
-    // Solo se muestran los errores de campos ya visitados o tras intentar enviar
+    // Only show errors for touched fields or after a submit attempt.
     const errors: ContactErrors = {}
     for (const field of FIELD_ORDER) {
         if (allErrors[field] && (touched[field] || submitted)) errors[field] = allErrors[field]
@@ -48,7 +49,6 @@ export function useContactForm() {
         }
 
         setStatus('sending')
-        // Formulario de demostración: no se transmiten datos reales
         await new Promise(resolve => setTimeout(resolve, 700))
         setStatus('sent')
     }

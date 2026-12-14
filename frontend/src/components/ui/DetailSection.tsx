@@ -7,7 +7,6 @@ interface DetailSectionProps {
     children: ReactNode
 }
 
-/** Bloque de una ficha con icono y título ("Objetivo", "Paso a paso"…), para escanear el contenido de un vistazo. */
 export default function DetailSection({ icon, title, children }: DetailSectionProps) {
     return (
         <section className="flex flex-col gap-3">

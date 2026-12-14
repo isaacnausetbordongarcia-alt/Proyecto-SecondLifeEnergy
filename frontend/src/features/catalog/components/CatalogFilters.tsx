@@ -19,7 +19,6 @@ interface CatalogFiltersProps {
     onSubmit: (values: CatalogFilterValues) => void
 }
 
-/** Barra de búsqueda y filtro por tipo. Los valores se aplican al pulsar "Buscar". */
 export default function CatalogFilters({ values, onSubmit }: CatalogFiltersProps) {
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()

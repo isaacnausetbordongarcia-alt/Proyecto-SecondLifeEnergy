@@ -29,7 +29,7 @@ module.exports = {
       },
     });
 
-    // Acelera las consultas del historial por entidad
+    // Speeds up history queries by entity
     await queryInterface.addIndex("audit_logs", ["entity", "entity_id"], {
       name: "audit_logs_entity_entity_id",
     });

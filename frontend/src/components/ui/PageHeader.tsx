@@ -12,13 +12,10 @@ interface PageHeaderProps {
     title: string
     description?: string
     breadcrumb?: Crumb[]
-    /** Icono de la sección (mismo que en las tarjetas del Inicio). */
     icon?: IconName
-    /** Color de la sección (mismo que en el menú y en las tarjetas del Inicio). */
     tone?: SectionTone
 }
 
-/** Cabecera de las páginas interiores, teñida con el color de su sección para orientarse de un vistazo. */
 export default function PageHeader({ title, description, breadcrumb = [], icon, tone = 'blue' }: PageHeaderProps) {
     const theme = SECTION_THEME[tone]
 

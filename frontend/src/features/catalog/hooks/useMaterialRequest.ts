@@ -1,13 +1,12 @@
 import { useSyncExternalStore } from 'react'
 import { MAX_QUANTITY, type CatalogItem, type RequestLine } from '../types/catalog'
 
-// La solicitud se guarda en localStorage para conservarla al recargar (HU-04).
-// Es un pequeño "store" fuera de React para que cualquier componente vea los mismos datos.
+// Persisted in localStorage (HU-04) and kept in a small store outside React so every component shares it.
 const KEY = 'second-life-energy-request'
 const EMPTY: RequestLine[] = []
 const listeners = new Set<() => void>()
 
-/** Descarta líneas mal formadas (localStorage editado a mano, versiones antiguas…). */
+/** Drops malformed lines (hand-edited localStorage, old versions…). */
 function isLine(value: unknown): value is RequestLine {
     const line = value as RequestLine
     return (
@@ -36,12 +35,12 @@ function write(next: RequestLine[]) {
     try {
         localStorage.setItem(KEY, JSON.stringify(next))
     } catch {
-        // Almacenamiento lleno o bloqueado: la solicitud sigue funcionando en esta pestaña.
+        // Storage full or blocked: the request still works in this tab.
     }
     notify()
 }
 
-// Si la solicitud cambia en otra pestaña, la recargamos aquí.
+// Reload when the request changes in another tab.
 window.addEventListener('storage', event => {
     if (event.key !== KEY && event.key !== null) return
     lines = read()
@@ -73,7 +72,6 @@ export const requestActions = {
     },
 }
 
-/** Líneas de la solicitud + acciones para modificarla. */
 export function useMaterialRequest() {
     const current = useSyncExternalStore(subscribe, () => lines)
     const units = current.reduce((total, line) => total + line.quantity, 0)

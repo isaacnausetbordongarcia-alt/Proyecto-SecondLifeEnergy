@@ -3,7 +3,7 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface) {
-    // Simulations: 1 Circuito serie/paralelo de celdas, 2 Instalación solar aislada
+    // Simulations: 1 Series/parallel cell circuit, 2 Off-grid solar installation
     const rows = [
       [1, 1], [1, 2], [1, 6], [1, 11],
       [2, 3], [2, 4], [2, 5], [2, 8], [2, 9],

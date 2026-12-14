@@ -1,6 +1,6 @@
 import { apiFetch } from '../../../services/api'
 import { saveSession } from '../../../services/session'
-import type { AuthCredentials, AuthResponse } from '../types/auth'
+import type { AuthCredentials, AuthResponse, CurrentUser } from '../types/auth'
 
 async function authenticate(action: 'login' | 'register', { username, password }: AuthCredentials) {
 
@@ -25,5 +25,8 @@ export const authService = {
     },
     register(credentials: AuthCredentials) {
         return authenticate('register', credentials)
+    },
+    me() {
+        return apiFetch<CurrentUser>('/auth/me', { method: 'GET' })
     },
 }

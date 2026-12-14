@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import { BRAND_NAME, BRAND_TAGLINE } from '../../config/brand'
 import { ROUTES } from '../../config/routes'
 
-/** Logotipo + nombre + lema. Enlaza a Inicio. Más compacto en móvil. */
 export default function Logo() {
     return (
         <Link

@@ -17,12 +17,10 @@ const FORMAT_OPTIONS = [
 
 interface ResourceFiltersProps {
     values: ResourceFilterValues
-    /** Materiales que aparecen en algún recurso (para el desplegable). */
     materials: string[]
     onSubmit: (values: ResourceFilterValues) => void
 }
 
-/** Buscador + formato + material relacionado. Se aplica al pulsar "Buscar". */
 export default function ResourceFilters({ values, materials, onSubmit }: ResourceFiltersProps) {
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -37,8 +35,7 @@ export default function ResourceFilters({ values, materials, onSubmit }: Resourc
     const materialOptions = [
         { value: '', label: 'Todos los materiales' },
         ...materials.map(material => ({ value: material, label: material })),
-        // Material de la URL que no está en la lista (enlace antiguo o mal escrito): se muestra igualmente,
-        // para que se vea qué filtro está activo y se pueda quitar.
+        // A material from the URL missing from the list is still shown, so the active filter can be seen and cleared.
         ...(values.material && !materials.includes(values.material) ? [{ value: values.material, label: values.material }] : []),
     ]
 

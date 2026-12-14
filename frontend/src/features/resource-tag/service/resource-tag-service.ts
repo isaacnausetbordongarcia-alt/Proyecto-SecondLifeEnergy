@@ -19,7 +19,7 @@ export const resourceTagService = {
         body: JSON.stringify(data)
     }),
 
-    // clave compuesta (resourceId + tagId): no hay update, solo asignar o quitar
+    // Composite key (resourceId + tagId): no update, only assign or remove
     remove: (resourceId: number, tagId: number) => apiFetch<void>(`/resource-tags/${resourceId}/${tagId}`, {
         headers: { 'Content-Type': 'application/json' },
         method: 'DELETE'

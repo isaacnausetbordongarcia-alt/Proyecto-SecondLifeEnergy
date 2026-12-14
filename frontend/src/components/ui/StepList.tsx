@@ -1,4 +1,3 @@
-/** Pasos numerados (1, 2, 3…) con el número en un recuadro verde. Se usa en Inicio y en los recursos. */
 export default function StepList({ steps }: { steps: string[] }) {
     return (
         <ol className="flex flex-col gap-3">

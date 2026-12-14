@@ -1,13 +1,19 @@
-import { SelectField, TextAreaField, TextField } from '../../../components/ui/Field'
+import { Link } from 'react-router-dom'
+import Button from '../../../components/ui/Button'
+import Select from '../../../components/ui/Select'
+import TextArea from '../../../components/ui/TextArea'
+import TextField from '../../../components/ui/TextField'
+import { ROUTES } from '../../../config/routes'
 import { CONTACT_REASONS, MESSAGE_MAX_LENGTH } from '../data/contact'
 import { useContactForm } from '../hooks/useContactForm'
 import ContactSuccess from './ContactSuccess'
 
-interface ContactFormProps {
-    onPrivacy: () => void
-}
+const REASON_OPTIONS = [
+    { value: '', label: 'Seleccione un motivo' },
+    ...CONTACT_REASONS.map(reason => ({ value: reason, label: reason })),
+]
 
-export default function ContactForm({ onPrivacy }: ContactFormProps) {
+export default function ContactForm() {
     const form = useContactForm()
     const { values, errors, status } = form
     const sending = status === 'sending'
@@ -15,56 +21,62 @@ export default function ContactForm({ onPrivacy }: ContactFormProps) {
     if (status === 'sent') return <ContactSuccess onReset={form.reset} />
 
     return (
-        <section aria-labelledby="contact-form-title" className="rounded-xl border border-sle-border-subtle bg-sle-surface p-5 sm:p-7 lg:p-9">
-            <h2 id="contact-form-title" className="font-display text-2xl font-semibold leading-8 text-sle-text">Formulario de contacto</h2>
-            <p className="mt-2 text-base text-sle-text-secondary">
-                Usa este formulario para plantear una duda sobre el espacio. Los campos con * son obligatorios.
-            </p>
+        <section aria-labelledby="contact-form-title" className="flex flex-col gap-6 rounded-lg border border-line bg-surface p-5 lg:p-8">
+            <header className="flex flex-col gap-2">
+                <h2 id="contact-form-title" className="font-display text-2xl leading-8 font-semibold text-ink">
+                    Formulario de contacto
+                </h2>
+                <p className="text-sm leading-6 text-ink-soft">
+                    Utilice este formulario para plantear una duda sobre el proyecto. Los campos marcados con * son obligatorios.
+                </p>
+            </header>
 
-            <form onSubmit={form.onSubmit} noValidate className="mt-6 flex flex-col gap-5">
+            <form onSubmit={form.onSubmit} noValidate className="flex flex-col gap-5">
                 <div className="grid gap-5 sm:grid-cols-2">
                     <TextField id="contact-name" name="name" label="Nombre" required autoComplete="name"
-                        hint="Cómo dirigirnos a ti" value={values.name} error={errors.name}
+                        value={values.name} error={errors.name}
                         onChange={form.onChange} onBlur={form.onBlur('name')} />
                     <TextField id="contact-email" name="email" type="email" label="Correo electrónico" required
-                        autoComplete="email" inputMode="email" hint="Para responder a tu consulta"
+                        autoComplete="email" inputMode="email" hint="Se utilizará solo para responder a su consulta."
                         value={values.email} error={errors.email}
                         onChange={form.onChange} onBlur={form.onBlur('email')} />
                 </div>
 
-                <SelectField id="contact-reason" name="reason" label="Motivo de consulta" value={values.reason} onChange={form.onChange}>
-                    <option value="">Selecciona un motivo</option>
-                    {CONTACT_REASONS.map(reason => <option key={reason} value={reason}>{reason}</option>)}
-                </SelectField>
+                <Select id="contact-reason" name="reason" label="Motivo de la consulta" options={REASON_OPTIONS}
+                    value={values.reason} onChange={form.onChange} />
 
-                <TextAreaField id="contact-message" name="message" label="Mensaje" required rows={5}
-                    maxLength={MESSAGE_MAX_LENGTH} hint="No incluyas contraseñas ni información sensible."
+                <TextArea id="contact-message" name="message" label="Mensaje" required rows={5}
+                    maxLength={MESSAGE_MAX_LENGTH} hint={`No incluya contraseñas ni información sensible. Máximo ${MESSAGE_MAX_LENGTH} caracteres.`}
                     value={values.message} error={errors.message}
                     onChange={form.onChange} onBlur={form.onBlur('message')} />
 
-                <div>
-                    <label htmlFor="contact-consent" className="flex items-start gap-3 text-base text-sle-text">
-                        <input id="contact-consent" name="consent" type="checkbox" checked={values.consent}
-                            onChange={form.onChange} onBlur={form.onBlur('consent')} required
+                <div className="flex flex-col gap-2">
+                    <label htmlFor="contact-consent" className="flex items-start gap-3 text-sm leading-6 text-ink">
+                        <input id="contact-consent" name="consent" type="checkbox" checked={values.consent} required
+                            onChange={form.onChange} onBlur={form.onBlur('consent')}
                             aria-invalid={errors.consent ? true : undefined}
                             aria-describedby={errors.consent ? 'contact-consent-error' : undefined}
-                            className="mt-1 size-5 shrink-0 accent-sle-blue-strong" />
-                        <span>Acepto el tratamiento de mis datos para responder a esta consulta. *</span>
+                            className="mt-1 size-4 shrink-0 accent-action" />
+                        <span>
+                            Acepto el tratamiento de mis datos para responder a esta consulta, según la{' '}
+                            <Link to={ROUTES.privacy} className="font-medium text-action underline-offset-2 hover:underline">
+                                información de privacidad
+                            </Link>
+                            . *
+                        </span>
                     </label>
-                    {errors.consent && <p id="contact-consent-error" className="mt-2 text-xs font-medium text-sle-error">{errors.consent}</p>}
+                    {errors.consent && (
+                        <p id="contact-consent-error" className="text-xs font-medium text-error">
+                            {errors.consent}
+                        </p>
+                    )}
                 </div>
 
-                <button type="button" onClick={onPrivacy}
-                    className="w-fit text-sm font-medium text-sle-blue-strong hover:underline">
-                    Consultar información de privacidad
-                </button>
-
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-                    <button type="submit" disabled={sending}
-                        className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-sle-blue-strong px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-sle-navy disabled:opacity-60 sm:w-auto">
+                    <Button type="submit" disabled={sending} className="w-full font-semibold sm:w-auto">
                         {sending ? 'Enviando…' : 'Enviar consulta'}
-                    </button>
-                    <p className="text-xs text-sle-text-secondary">Formulario de demostración: no se transmiten datos reales.</p>
+                    </Button>
+                    <p className="text-xs text-ink-soft">Formulario de demostración: no se transmiten datos reales.</p>
                 </div>
             </form>
         </section>

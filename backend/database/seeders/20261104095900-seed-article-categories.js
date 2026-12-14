@@ -3,7 +3,7 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface) {
-    // Los ids 1-5 son los que usa el seeder de artículos
+    // Ids 1-5 are used by the articles seeder
     await queryInterface.bulkInsert("article_categories", [
       { id: 1, name: "Baterías", description: "Baterías y celdas de segunda vida", parent_category_id: null },
       { id: 2, name: "Inversores y control", description: "Inversores, reguladores y BMS", parent_category_id: null },
@@ -13,7 +13,7 @@ module.exports = {
       { id: 6, name: "Baterías de litio reutilizadas", description: "Packs de litio procedentes de vehículos eléctricos", parent_category_id: 1 },
     ]);
 
-    // Ajustar el autoincremento en PostgreSQL
+    // Reset the PostgreSQL auto-increment sequence
     if (queryInterface.sequelize.getDialect() === "postgres") {
       await queryInterface.sequelize.query(`
         SELECT setval(
@@ -26,7 +26,7 @@ module.exports = {
   },
 
   async down(queryInterface) {
-    // Primero la subcategoría y después las principales (FK autorreferenciada)
+    // Subcategory first, then the top-level ones (self-referencing FK)
     await queryInterface.bulkDelete("article_categories", { id: [6] });
     await queryInterface.bulkDelete("article_categories", { id: [1, 2, 3, 4, 5] });
   },

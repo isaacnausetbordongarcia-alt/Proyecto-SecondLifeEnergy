@@ -25,7 +25,7 @@ export const articleResourceService = {
         body: JSON.stringify(data)
     }),
 
-    // clave compuesta (articleId + resourceId): no hay update, solo asignar o quitar
+    // Composite key (articleId + resourceId): no update, only assign or remove
     remove: (articleId: number, resourceId: number) => apiFetch<void>(`/article-resources/${articleId}/${resourceId}`, {
         headers: { 'Content-Type': 'application/json' },
         method: 'DELETE'

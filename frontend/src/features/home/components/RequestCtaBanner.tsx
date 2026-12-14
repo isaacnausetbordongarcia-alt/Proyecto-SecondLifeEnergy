@@ -2,7 +2,6 @@ import { ButtonLink } from '../../../components/ui/Button'
 import Icon from '../../../components/ui/Icon'
 import { ROUTES } from '../../../config/routes'
 
-/** Bloque final de la portada: acceso a la solicitud de materiales (simulada). */
 export default function RequestCtaBanner() {
     return (
         <section

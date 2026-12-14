@@ -5,16 +5,11 @@ import { plural } from '../../../utils/text'
 
 export const REQUEST_PANEL_ID = 'mi-solicitud'
 
-/**
- * Barra fija inferior (solo móvil) con el resumen de "Mi solicitud".
- * Da respuesta inmediata al añadir un material, porque en móvil el panel queda al final de la página.
- * Se oculta cuando el panel ya está en pantalla (o se ha pasado), para no taparlo.
- */
+/** Mobile-only sticky summary, hidden once the request panel is on screen so it does not cover it. */
 export default function MobileRequestBar() {
     const { lines, units } = useMaterialRequest()
     const [panelReached, setPanelReached] = useState(false)
 
-    // Observamos el panel: sincronizar con el scroll del navegador es justo el uso de un efecto.
     useEffect(() => {
         const panel = document.getElementById(REQUEST_PANEL_ID)
         if (!panel) return

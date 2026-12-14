@@ -7,7 +7,6 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
     options: { value: string; label: string }[]
 }
 
-/** Desplegable nativo con el estilo de los campos del design system. */
 export default function Select({ id, label, options, className = '', ...props }: SelectProps) {
     return (
         <div className={`flex flex-col gap-2 ${className}`.trim()}>

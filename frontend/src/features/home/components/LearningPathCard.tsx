@@ -8,7 +8,6 @@ const STEPS = [
     'Practicar y compartir preguntas',
 ]
 
-/** Tarjeta "Recorrido de aprendizaje" con el esquema y los tres pasos numerados. */
 export default function LearningPathCard() {
     return (
         <Card className="flex flex-col gap-5">

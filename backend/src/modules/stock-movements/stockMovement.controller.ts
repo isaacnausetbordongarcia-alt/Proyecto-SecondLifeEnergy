@@ -80,7 +80,7 @@ export class StockMovementController {
                 return;
             }
 
-            // in/out llevan cantidad positiva; solo adjustment puede ser negativo
+            // in/out need a positive quantity; only adjustment may be negative
             if (type !== "adjustment" && quantity < 0) {
                 res.status(400).json({
                     message: "quantity debe ser positiva para movimientos in/out",

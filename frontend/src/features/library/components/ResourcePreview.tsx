@@ -4,7 +4,6 @@ interface ResourcePreviewProps {
     steps: string[]
 }
 
-/** Miniatura verde de la guía: título, esquema ☀ → ⊕ y pasos numerados. */
 export default function ResourcePreview({ kicker, title, steps }: ResourcePreviewProps) {
     return (
         <div className="flex flex-col gap-5 rounded-xl border border-line bg-success-soft p-5 lg:gap-4 lg:rounded-lg lg:border-0" aria-hidden="true">

@@ -21,11 +21,6 @@ function LinkColumn({ title, links, className = '' }: (typeof FOOTER_NAV)[number
     )
 }
 
-/**
- * Pie de página.
- * - Escritorio: descripción + tres columnas (Explorar, Comunidad, Información legal).
- * - Móvil: dos columnas y, debajo, los enlaces legales en línea con los avisos.
- */
 export default function Footer() {
     return (
         <footer className="border-t-4 border-brand-green-strong bg-ink text-white">
@@ -46,7 +41,6 @@ export default function Footer() {
                     </div>
                 </div>
 
-                {/* Barra inferior (solo móvil) */}
                 <div className="flex flex-col gap-4 border-t border-white/15 pt-6 text-sm leading-5 text-white/60 lg:hidden">
                     <ul className="flex flex-wrap gap-x-6">
                         {legal.links.map(link => (

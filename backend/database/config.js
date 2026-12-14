@@ -14,7 +14,7 @@ function loadVariables(environment) {
 
     const envPath = path.resolve(__dirname, "..", ENV_FILES[environment]);
 
-    // Si el archivo existe lo usamos; si no, caemos a process.env
+    // Use the file if it exists; otherwise fall back to process.env
     if (fs.existsSync(envPath)) {
         return dotenv.parse(fs.readFileSync(envPath));
     }

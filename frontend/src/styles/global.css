@@ -2,7 +2,7 @@
 @import "tailwindcss";
 
 @theme {
-	/* ── Primitivas (paleta de marca, Figma: "Primitivas/…") ─────────────── */
+	/* ── Primitives (brand palette, Figma: "Primitivas/…") ──────────────── */
 	--color-sle-navy: #263654;
 	--color-sle-blue: #318eaf;
 	--color-sle-blue-strong: #26708b;
@@ -14,39 +14,30 @@
 	--color-sle-warning-bg: #fff5de;
 	--color-sle-error-bg: #ffefef;
 
-	/* ── Semánticas (Figma: "Semánticas/…") ─────────────────────────────── */
-	/* Superficies */
+	/* ── Semantic tokens (Figma: "Semánticas/…") ────────────────────────── */
 	--color-page: var(--color-sle-base);          /* background-page */
 	--color-surface: #ffffff;                     /* surface-card / white */
-	/* Texto */
 	--color-ink: var(--color-sle-navy);           /* text-primary */
 	--color-ink-soft: #5a6a80;                    /* text-secondary */
-	/* Acciones y foco */
 	--color-action: var(--color-sle-blue-strong); /* action-primary */
 	--color-action-hover: #1d5a70;
-	/* Bordes */
 	--color-line: #dde6ea;                        /* border-subtle */
-	/* Estados */
 	--color-success-soft: var(--color-sle-success-bg);
 	--color-info-soft: var(--color-sle-info-bg);
 	--color-error-soft: var(--color-sle-error-bg);
 	--color-error: #b42318;
-	/* Marca */
 	--color-brand-green: var(--color-sle-green);
 	--color-brand-green-strong: var(--color-sle-green-strong);
 	--color-brand-blue: var(--color-sle-blue);
 
-	/* Tipografías */
 	--font-sans: "Source Sans 3", "Segoe UI", sans-serif;
 	--font-display: "Inter", "Segoe UI", sans-serif;
 
-	/* Animaciones discretas. Se usan siempre con `motion-safe:` para respetar a quien
-	   tiene activado "reducir movimiento" en su sistema. */
-	/* `backwards`: aplica el estado inicial durante el retraso, pero al terminar no deja ningún `transform`
-	   puesto (si lo dejara, los elementos `fixed` de dentro, como la barra "Mi solicitud", dejarían de
-	   fijarse a la pantalla). */
-	--animate-fade-up: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; /* entrada de páginas y tarjetas */
-	--animate-flow: flow 2.4s linear infinite; /* destello que recorre el esquema del Inicio */
+	/* Always used with `motion-safe:` to respect "reduce motion".
+	   `backwards` (not `both`) leaves no transform behind, which would break `fixed` children
+	   such as the mobile "Mi solicitud" bar. */
+	--animate-fade-up: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+	--animate-flow: flow 2.4s linear infinite;
 	@keyframes fade-up {
 		from { opacity: 0; transform: translateY(12px); }
 		to { opacity: 1; transform: none; }

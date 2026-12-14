@@ -16,7 +16,9 @@ export interface Invitation {
 
 export interface InvitationPayload {
     email: string
-    roleId: number              
+    roleId: number
+    /** Inviting user (from the session). The updated backend takes it from the token. */
+    invitedById?: number
 }
 
 export interface AcceptInvitationPayload {

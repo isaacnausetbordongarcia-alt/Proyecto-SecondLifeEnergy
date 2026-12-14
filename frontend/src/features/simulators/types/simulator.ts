@@ -9,7 +9,6 @@ export interface FlowStep {
 export interface Simulator {
     id: string
     name: string
-    /** Texto pequeño sobre el diagrama, p. ej. "Generación / Circuito / Medida" */
     flowCaption: string
     steps: FlowStep[]
     description: string
@@ -18,8 +17,13 @@ export interface Simulator {
     cta: string
     practice: {
         title: string
-        link: string
-        /** Destino interno al que lleva el enlace */
-        target: string
+        label: string
+        to: string
     }
+}
+
+export interface ProcessStep {
+    title: string
+    text: string
+    tone: 'green' | 'blue' | 'navy'
 }

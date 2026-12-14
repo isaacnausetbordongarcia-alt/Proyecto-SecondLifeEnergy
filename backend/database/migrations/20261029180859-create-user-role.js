@@ -10,7 +10,7 @@ module.exports = {
         primaryKey: true,
         references: { model: 'users', key: 'id' },
         onUpdate: 'CASCADE',
-        onDelete: 'CASCADE', // si se borra el usuario, se borran sus asignaciones
+        onDelete: 'CASCADE',
       },
 
       role_id: {
@@ -19,7 +19,7 @@ module.exports = {
         primaryKey: true,
         references: { model: 'roles', key: 'id' },
         onUpdate: 'CASCADE',
-        onDelete: 'CASCADE', // o 'RESTRICT' si no quieres poder borrar roles en uso
+        onDelete: 'CASCADE', // or 'RESTRICT' to block deleting roles in use
       },
 
       assigned_at: {

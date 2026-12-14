@@ -1,19 +1,20 @@
-// features/stock-movements/types/stock-movement.ts
 export type StockMovementType = 'in' | 'out' | 'adjustment'
 
 export interface StockMovement {
     id: number
     articleId: number
-    type: StockMovementType     // entrada, salida o ajuste manual
+    userId: number
+    type: StockMovementType
+    /** Positive for in/out; may be negative for an adjustment. */
     quantity: number
-    reason?: string | null      // motivo (donación, solicitud, corrección…)
-    userId?: number             // quién lo registró
+    reason?: string | null
     createdAt?: string
     updatedAt?: string
 }
 
 export interface StockMovementPayload {
     articleId: number
+    userId: number
     type: StockMovementType
     quantity: number
     reason?: string | null

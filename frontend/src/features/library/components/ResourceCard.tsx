@@ -10,7 +10,6 @@ interface ResourceCardProps {
     onOpen: (id: number) => void
 }
 
-/** Tarjeta de un recurso. Los enlaces externos se abren fuera; el resto se abre en una ventana emergente. */
 export default function ResourceCard({ resource, isOpen, onOpen }: ResourceCardProps) {
     const host = resource.url ? externalHost(resource.url) : null
     const isExternal = resource.format === 'link' && host !== null

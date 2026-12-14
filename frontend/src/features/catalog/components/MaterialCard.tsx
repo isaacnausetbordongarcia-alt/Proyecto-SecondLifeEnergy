@@ -7,18 +7,12 @@ import { familyStyle } from './familyStyle'
 
 interface MaterialCardProps {
     item: CatalogItem
-    /** Unidades de este material que ya hay en la solicitud. */
     quantityInRequest: number
     isOpen: boolean
     onAdd: (item: CatalogItem) => void
     onOpen: (id: number) => void
 }
 
-/**
- * Tarjeta de un kit o componente.
- * - Escritorio: botón "Añadir a solicitud +" y enlace a la ficha.
- * - Móvil: botón "Ver ficha" (ventana emergente); se añade a la solicitud desde la ficha.
- */
 export default function MaterialCard({ item, quantityInRequest, isOpen, onAdd, onOpen }: MaterialCardProps) {
     const blocked = blockedReason(item, quantityInRequest)
     const style = familyStyle(item.family)
@@ -46,7 +40,6 @@ export default function MaterialCard({ item, quantityInRequest, isOpen, onAdd, o
                 <p className="min-h-10 flex-1 text-sm leading-5 text-ink-soft">{item.description}</p>
                 <p className="text-xs text-ink-soft">{item.meta}</p>
 
-                {/* Móvil */}
                 <Button
                     className="w-full lg:hidden"
                     aria-haspopup="dialog"
@@ -55,7 +48,6 @@ export default function MaterialCard({ item, quantityInRequest, isOpen, onAdd, o
                     Ver ficha
                 </Button>
 
-                {/* Escritorio */}
                 <div className="hidden flex-col gap-2 lg:flex">
                     <Button
                         className="w-full font-semibold"

@@ -25,3 +25,16 @@ export function clearSession() {
     sessionStorage.removeItem(KEY)
     window.dispatchEvent(new Event(SESSION_EVENT))
 }
+
+/** Session user id from the token (`sub`). Only used to fill forms: the server always decides permissions. */
+export function getSessionUserId(): number | null {
+    const token = getSession()?.token
+    if (!token) return null
+    try {
+        const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+        const id = Number(JSON.parse(atob(payload)).sub)
+        return Number.isInteger(id) && id > 0 ? id : null
+    } catch {
+        return null
+    }
+}

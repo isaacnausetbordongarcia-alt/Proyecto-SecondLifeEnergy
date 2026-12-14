@@ -3,7 +3,7 @@ import { Invitation } from "./invitation.model.js";
 
 const DEFAULT_EXPIRATION_DAYS = 7;
 
-// El hash nunca se devuelve en las consultas
+// The hash is never returned by queries
 const publicAttributes = { exclude: ["tokenHash"] };
 
 export class InvitationService {

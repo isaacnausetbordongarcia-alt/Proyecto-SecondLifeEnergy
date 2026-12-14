@@ -2,7 +2,7 @@ import type { FormEvent } from 'react'
 import Button from '../../../components/ui/Button'
 import Select from '../../../components/ui/Select'
 import TextField from '../../../components/ui/TextField'
-import type { Role } from '../../user-role/types/user-role'
+import type { Role } from '../../role/types/role'
 
 interface InvitationFormProps {
     email: string
@@ -14,7 +14,6 @@ interface InvitationFormProps {
     onSubmit: (event: FormEvent<HTMLFormElement>) => void
 }
 
-/** Formulario para emitir una invitación con el rol inicial de la persona invitada. */
 export default function InvitationForm({ email, roleId, roles, saving, onEmailChange, onRoleChange, onSubmit }: InvitationFormProps) {
     const noRoles = roles.length === 0
 

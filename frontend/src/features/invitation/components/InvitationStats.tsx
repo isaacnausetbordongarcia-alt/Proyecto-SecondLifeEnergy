@@ -1,6 +1,5 @@
 import { STATES, STATUS, type InvitationState } from '../utils/invitationStatus'
 
-/** Resumen: cuántas invitaciones hay en cada estado. */
 export default function InvitationStats({ counts }: { counts: Record<InvitationState, number> }) {
     return (
         <section aria-label="Resumen de invitaciones">

@@ -1,23 +1,29 @@
-import PageIntro from '../../../components/layout/PageIntro'
+import PageHeader from '../../../components/ui/PageHeader'
+import RelatedLinks from '../../../components/ui/RelatedLinks'
+import { ROUTES } from '../../../config/routes'
 import ContactForm from '../components/ContactForm'
-import FindAside from '../components/FindAside'
+import { FIND_LINKS } from '../data/contact'
 
-interface ContactPageProps {
-    /** Navega a otra sección: 'catalogo', 'recursos', 'simuladores', 'foro'... */
-    onNavigate: (target: string) => void
-}
-
-export default function ContactPage({ onNavigate }: ContactPageProps) {
+export default function ContactPage() {
     return (
-        <main className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 lg:px-12 lg:pb-24">
-            <PageIntro
+        <div className="flex flex-col gap-8">
+            <PageHeader
                 title="Proyecto y contacto"
-                description="¿Tienes una duda sobre el proyecto o sus contenidos? Escríbenos desde el formulario."
+                icon="clipboard"
+                tone="slate"
+                description="¿Tiene alguna duda sobre el proyecto o sus contenidos? Escríbanos desde el formulario."
+                breadcrumb={[{ label: 'Inicio', to: ROUTES.home }, { label: 'Proyecto y contacto' }]}
             />
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8">
-                <ContactForm onPrivacy={() => onNavigate('privacidad')} />
-                <FindAside onNavigate={onNavigate} />
+
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
+                <ContactForm />
+                <aside aria-labelledby="find-title" className="flex flex-col gap-4 self-start rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-6 lg:p-6">
+                    <h2 id="find-title" className="font-display text-xl leading-7 font-semibold text-ink">
+                        Qué puede encontrar
+                    </h2>
+                    <RelatedLinks links={FIND_LINKS} />
+                </aside>
             </div>
-        </main>
+        </div>
     )
 }

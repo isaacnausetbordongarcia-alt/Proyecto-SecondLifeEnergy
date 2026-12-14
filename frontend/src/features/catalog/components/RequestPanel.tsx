@@ -9,17 +9,15 @@ import { REQUEST_PANEL_ID } from './MobileRequestBar'
 import RequestLineItem from './RequestLineItem'
 
 
-/** Panel lateral "Mi solicitud" (HU-04): lista, cantidades, resumen y simulación. */
 export default function RequestPanel() {
     const { lines, units, setQuantity, remove, clear } = useMaterialRequest()
-    // Guardamos la referencia junto con las líneas que se simularon. Cada cambio en la solicitud crea
-    // un array nuevo, así que si se añade, se cambia o se quita algo la referencia deja de valer sola.
+    // Store the reference with the simulated lines: any change creates a new array, so a stale reference is dropped automatically.
     const [simulation, setSimulation] = useState<{ reference: string; lines: typeof lines } | null>(null)
     const reference = simulation?.lines === lines ? simulation.reference : null
     const empty = lines.length === 0
 
     function simulate() {
-        // Referencia claramente ficticia: no se envía nada a ningún servidor.
+        // Clearly fake reference: nothing is sent to any server.
         setSimulation({ reference: `DEMO-${Math.floor(1000 + Math.random() * 9000)}`, lines })
     }
 
@@ -84,7 +82,6 @@ export default function RequestPanel() {
                 </button>
             )}
 
-            {/* En móvil este aviso aparece arriba de la página */}
             <div className="hidden lg:block">
                 <Notice title="Materiales para su próximo proyecto">
                     Seleccione materiales para una solicitud simulada. No se realiza compra, cobro ni envío.

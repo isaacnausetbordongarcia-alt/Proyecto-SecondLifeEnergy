@@ -1,4 +1,6 @@
-import type { Simulator } from '../types/simulator'
+import { ROUTES } from '../../../config/routes'
+import type { RelatedLink } from '../../../types/links'
+import type { ProcessStep, Simulator } from '../types/simulator'
 
 export const SIMULATORS: Simulator[] = [
     {
@@ -7,17 +9,17 @@ export const SIMULATORS: Simulator[] = [
         flowCaption: 'Generación / Circuito / Medida',
         steps: [
             { label: 'Generación', icon: 'sun', tone: 'green' },
-            { label: 'Circuito', icon: 'circuit-board', tone: 'blue' },
+            { label: 'Circuito', icon: 'circuit', tone: 'blue' },
             { label: 'Medida', icon: 'gauge', tone: 'green' },
         ],
-        description: 'Explora conexiones eléctricas y observa el comportamiento de un circuito en el navegador.',
-        host: 'falstad.com/circuit/',
+        description: 'Permite explorar conexiones eléctricas y observar el comportamiento de un circuito en el navegador.',
+        host: 'falstad.com/circuit',
         url: 'https://falstad.com/circuit/',
-        cta: 'Abrir CircuitJS1 (Falstad)',
+        cta: 'Abrir CircuitJS1',
         practice: {
             title: 'Circuito solar sencillo',
-            link: 'Ejercicio «Explora un circuito solar» → Biblioteca',
-            target: 'recursos',
+            label: 'Ejercicio: circuito solar',
+            to: `${ROUTES.resources}?recurso=4`,
         },
     },
     {
@@ -27,22 +29,27 @@ export const SIMULATORS: Simulator[] = [
         steps: [
             { label: 'Entrada', icon: 'thermometer', tone: 'green' },
             { label: 'Control', icon: 'cpu', tone: 'blue' },
-            { label: 'Salida', icon: 'lightbulb', tone: 'green' },
+            { label: 'Salida', icon: 'bulb', tone: 'green' },
         ],
-        description: 'Experimenta con circuitos y proyectos de electrónica en un entorno de simulación externo.',
+        description: 'Permite experimentar con circuitos y proyectos de electrónica en un entorno de simulación externo.',
         host: 'wokwi.com',
         url: 'https://wokwi.com/',
         cta: 'Abrir Wokwi',
         practice: {
             title: 'Lectura de un sensor',
-            link: 'Recurso «Referencia de simulación» → Biblioteca',
-            target: 'recursos',
+            label: 'Recursos de simulación',
+            to: ROUTES.resources,
         },
     },
 ]
 
-export const PROCESS_STEPS = [
-    { number: '01', title: 'Preparar', text: 'Consulta el recurso relacionado e identifica qué quieres observar.', tone: 'green' },
-    { number: '02', title: 'Experimentar', text: 'Abre la herramienta externa, monta un ejemplo y compara cambios.', tone: 'blue' },
-    { number: '03', title: 'Compartir', text: 'Vuelve a la biblioteca o lee preguntas del foro sobre la práctica.', tone: 'navy' },
-] as const
+export const PROCESS_STEPS: ProcessStep[] = [
+    { title: 'Preparar', text: 'Consulte el recurso relacionado e identifique qué desea observar.', tone: 'green' },
+    { title: 'Experimentar', text: 'Abra la herramienta externa, monte un ejemplo y compare los cambios.', tone: 'blue' },
+    { title: 'Compartir', text: 'Vuelva a la biblioteca o consulte las preguntas del foro sobre la práctica.', tone: 'navy' },
+]
+
+export const SIMULATOR_LINKS: RelatedLink[] = [
+    { label: 'Consultar todos los ejercicios', section: 'Biblioteca de recursos', to: ROUTES.resources },
+    { label: 'Leer preguntas sobre circuitos', section: 'Foro', to: ROUTES.forum },
+]

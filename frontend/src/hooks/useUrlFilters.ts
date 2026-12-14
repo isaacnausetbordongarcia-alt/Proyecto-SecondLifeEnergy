@@ -1,16 +1,13 @@
 import { useSearchParams } from 'react-router-dom'
 
-/**
- * Filtros guardados en la URL (?q=…&tipo=…): se pueden compartir, recargar y usar con "Atrás".
- * `keys` son los nombres de los parámetros que maneja la página.
- */
+/** Filters stored in the URL (?q=…&tipo=…) so they can be shared, reloaded and used with Back. */
 export function useUrlFilters<K extends string>(keys: readonly K[]) {
     const [searchParams, setSearchParams] = useSearchParams()
 
     const values = Object.fromEntries(keys.map(key => [key, searchParams.get(key) ?? ''])) as Record<K, string>
     const isFiltered = keys.some(key => values[key] !== '')
 
-    /** Sustituye todos los filtros (los vacíos no se escriben en la URL). */
+    /** Empty values are not written to the URL. */
     function setFilters(next: Partial<Record<K, string>>) {
         const params = new URLSearchParams()
         for (const key of keys) {
@@ -20,7 +17,6 @@ export function useUrlFilters<K extends string>(keys: readonly K[]) {
         setSearchParams(params)
     }
 
-    /** Cambia un único parámetro conservando el resto. */
     function setParam(key: string, value: string | null) {
         const params = new URLSearchParams(searchParams)
         if (value) params.set(key, value)
@@ -35,7 +31,7 @@ export function useUrlFilters<K extends string>(keys: readonly K[]) {
         setParam,
         getParam: (key: string) => searchParams.get(key),
         clear: () => setSearchParams({}),
-        /** Úsalo como `key` del formulario para reiniciarlo cuando cambian los filtros. */
+        /** Use as the form `key` to reset it when the filters change. */
         formKey: keys.map(key => values[key]).join('|'),
     }
 }

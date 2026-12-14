@@ -14,7 +14,6 @@ const BENEFITS: { icon: IconName; label: string }[] = [
     { icon: 'shield', label: 'Gestionar el contenido según su rol' },
 ]
 
-/** Formulario de acceso. Se muestra dentro de la plantilla pública (cabecera + pie). */
 export default function AuthPage() {
     const [register, setRegister] = useState(false)
     const [username, setUsername] = useState('')
@@ -64,7 +63,6 @@ export default function AuthPage() {
             className={`relative grid items-center gap-8 overflow-hidden rounded-lg bg-ink px-5 py-8 sm:px-8 lg:grid-cols-[1fr_minmax(0,460px)] lg:gap-16 lg:px-12 lg:py-12`}
         >
 
-            {/* Columna informativa */}
             <div className="flex flex-col items-start gap-6">
                 <Badge tone="onDark">Acceso por invitación</Badge>
                 <h1 id="auth-title" className="font-display text-4xl font-semibold text-white sm:text-5xl sm:leading-[1.15]">
@@ -86,7 +84,6 @@ export default function AuthPage() {
                 </ul>
             </div>
 
-            {/* Tarjeta del formulario */}
             <Card padding="p-6 sm:p-8" className="flex flex-col gap-6">
                 <div className="flex flex-col gap-1">
                     <h2 className="font-display text-2xl leading-7 font-semibold text-ink">

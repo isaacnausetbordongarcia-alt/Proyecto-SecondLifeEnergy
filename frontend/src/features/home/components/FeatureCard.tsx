@@ -11,10 +11,6 @@ export interface FeatureCardProps {
     to: string
 }
 
-/**
- * Tarjeta de acceso a una sección. Lleva el color de esa sección (el mismo que su cabecera y
- * su enlace del menú). Toda la tarjeta es pulsable y se eleva ligeramente al pasar el ratón.
- */
 export default function FeatureCard({ icon, title, description, linkLabel, to }: FeatureCardProps) {
     const theme = SECTION_THEME[SECTION_TONE[to] ?? 'blue']
 

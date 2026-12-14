@@ -4,17 +4,11 @@ import Icon from '../../../components/ui/Icon'
 import { ROUTES } from '../../../config/routes'
 import LearningPathCard from './LearningPathCard'
 
-// Condiciones de uso que se muestran bajo los botones (texto real del proyecto, no cifras inventadas).
 const TRUST = ['Consulta pública', 'Participación solo por invitación', 'Sin transacciones reales']
 
-/**
- * Bloque principal de la portada, en azul marino: es el punto de referencia de la página
- * (lo primero que se ve) y contrasta con las secciones claras que vienen después.
- */
 export default function HeroSection() {
     return (
         <section aria-labelledby="hero-title" className="relative overflow-hidden rounded-lg bg-ink px-5 py-8 text-white sm:px-8 lg:px-12 lg:py-12">
-            {/* Franja de los colores de la marca en la parte superior */}
             <span className="absolute inset-x-0 top-0 flex h-1" aria-hidden="true">
                 <span className="flex-1 bg-brand-green" />
                 <span className="flex-1 bg-brand-blue" />

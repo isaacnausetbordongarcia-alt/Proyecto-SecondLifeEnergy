@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { AuthService } from "./auth.service.js";
+import { RbacService } from "../rcba/rbac.service.js";
 
 export class AuthController {
 
@@ -49,4 +50,30 @@ export class AuthController {
 		}
 	}
 
+	/**
+	 * GET /api/auth/me: current user with roles and permissions. The frontend uses it to show only what each
+	 * role can do; routes still check permissions with `authorize`.
+	 */
+	static async me(req: Request, res: Response, next: NextFunction): Promise<void> {
+		try {
+			const user = await RbacService.getUserPermissions(res.locals.authUser.user.id);
+			if (!user) {
+				res.status(401).json({ message: "User not found" });
+				return;
+			}
+
+			const roles = user.roles ?? [];
+			const permissions = [...new Set(roles.flatMap(role => (role.permissions ?? []).map(permission => permission.code)))];
+
+			res.status(200).json({
+				id: user.id,
+				name: user.name,
+				email: user.email,
+				roles: roles.map(role => role.name),
+				permissions,
+			});
+		} catch (error) {
+			next(error);
+		}
+	}
 }

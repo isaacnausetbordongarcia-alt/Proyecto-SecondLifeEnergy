@@ -1,35 +1,41 @@
-import type { ForumCategory } from '../types/forum'
+import type { ForumCategory } from '../../forum-category/types/forum-category'
 
 interface CategoryListProps {
     categories: ForumCategory[]
-    activeId: number | null
-    onSelect: (id: number | null) => void
+    activeId: string
+    /** Receives the clicked category id, or '' to clear the filter. */
+    onSelect: (id: string) => void
 }
 
 export default function CategoryList({ categories, activeId, onSelect }: CategoryListProps) {
     return (
-        <aside aria-labelledby="forum-categories-title" className="w-full shrink-0 lg:w-72">
-            <h2 id="forum-categories-title" className="mb-3 font-display text-2xl font-semibold leading-8 text-sle-text">Categorías</h2>
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                {categories.map(category => {
-                    const active = category.id === activeId
-                    return (
-                        <li key={category.id}>
-                            <button
-                                type="button"
-                                aria-pressed={active}
-                                onClick={() => onSelect(active ? null : category.id)}
-                                className={`flex w-full flex-col items-start gap-2 rounded-xl border bg-white p-5 text-left transition-colors hover:border-sle-blue ${active ? 'border-sle-blue-strong ring-1 ring-sle-blue-strong' : 'border-sle-border'}`}
-                            >
-                                <span className="text-sm font-medium text-sle-navy">{category.name}</span>
-                                {category.description && (
-                                    <span className="text-sm font-medium text-sle-text-secondary">{category.description}</span>
-                                )}
-                            </button>
-                        </li>
-                    )
-                })}
-            </ul>
+        <aside aria-labelledby="forum-categories-title" className="flex w-full shrink-0 flex-col gap-3 lg:w-72">
+            <h2 id="forum-categories-title" className="font-display text-xl leading-7 font-semibold text-ink">
+                Categorías
+            </h2>
+            {categories.length === 0 ? (
+                <p className="text-sm text-ink-soft">Todavía no hay categorías.</p>
+            ) : (
+                <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+                    {categories.map(category => {
+                        const id = String(category.id)
+                        const active = id === activeId
+                        return (
+                            <li key={category.id}>
+                                <button
+                                    type="button"
+                                    aria-pressed={active}
+                                    onClick={() => onSelect(active ? '' : id)}
+                                    className={`flex w-full flex-col items-start gap-1 rounded-lg border bg-surface p-4 text-left transition hover:border-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action ${active ? 'border-ink ring-1 ring-ink' : 'border-line'}`}
+                                >
+                                    <span className="text-sm font-semibold text-ink">{category.name}</span>
+                                    {category.description && <span className="text-sm text-ink-soft">{category.description}</span>}
+                                </button>
+                            </li>
+                        )
+                    })}
+                </ul>
+            )}
         </aside>
     )
 }

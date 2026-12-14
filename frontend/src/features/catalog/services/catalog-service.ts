@@ -3,7 +3,6 @@ import type { Article } from '../../article/type/article'
 import { DEMO_CATALOG } from '../data/demo-catalog'
 import type { Availability, CatalogItem } from '../types/catalog'
 
-// Etiquetas en español para el campo `type` de la API.
 const FAMILY: Record<string, string> = {
     kit: 'KIT',
     panel: 'SOLAR',
@@ -23,7 +22,6 @@ function availabilityOf(article: Article): Availability {
     return 'available'
 }
 
-/** Convierte un artículo de la API al formato que pinta el catálogo. */
 export function toCatalogItem(article: Article): CatalogItem {
     const isKit = article.type === 'kit'
     return {
@@ -41,14 +39,14 @@ export function toCatalogItem(article: Article): CatalogItem {
 
 export interface CatalogResult {
     items: CatalogItem[]
-    /** true si se muestran los datos de demostración porque la API no respondió. */
+    /** True when demo data is shown because the API did not respond. */
     isDemo: boolean
 }
 
 export async function loadCatalog(): Promise<CatalogResult> {
     try {
         const articles = await articleService.getAll()
-        // Los borradores no se publican en el catálogo.
+        // Drafts are not shown in the catalog.
         const items = articles.filter(article => article.status !== 'draft').map(toCatalogItem)
         return { items, isDemo: false }
     } catch {

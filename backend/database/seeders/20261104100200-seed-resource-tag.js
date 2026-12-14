@@ -3,7 +3,7 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface) {
-    // Tags: 1 Baterías, 2 Energía solar, 3 Reciclaje, 4 Seguridad, 5 Principiante
+    // Tags: 1 Batteries, 2 Solar energy, 3 Recycling, 4 Safety, 5 Beginner
     const rows = [
       [1, 1], [1, 5],
       [2, 1],

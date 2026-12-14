@@ -28,7 +28,7 @@ ResourceTag.init(
     },
     {
         sequelize,
-        tableName: "ResourceTags",
+        tableName: "resource_tags",
         timestamps: false,
     }
 );

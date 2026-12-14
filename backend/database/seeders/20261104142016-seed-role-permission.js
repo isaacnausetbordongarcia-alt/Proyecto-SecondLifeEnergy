@@ -154,6 +154,8 @@ module.exports = {
       { role_id: 2, permission_id: 45 },
       { role_id: 2, permission_id: 46 },
       { role_id: 2, permission_id: 48 },
+      // role:read: needed to pick the invitation role
+      { role_id: 2, permission_id: 5 },
 
       // article
       { role_id: 2, permission_id: 53 },

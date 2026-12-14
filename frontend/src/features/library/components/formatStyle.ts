@@ -3,11 +3,9 @@ import type { ResourceFormat } from '../types/library'
 
 interface FormatStyle {
     icon: IconName
-    /** Fondo y color del recuadro del icono. */
     tint: string
 }
 
-// Cada formato tiene su icono y su color, para distinguir los recursos de un vistazo.
 export const FORMAT_STYLES: Record<ResourceFormat, FormatStyle> = {
     guide: { icon: 'book', tint: 'bg-success-soft text-brand-green-strong' },
     pdf: { icon: 'file', tint: 'bg-info-soft text-action' },

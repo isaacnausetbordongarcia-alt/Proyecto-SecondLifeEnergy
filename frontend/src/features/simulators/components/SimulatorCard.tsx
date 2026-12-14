@@ -1,53 +1,44 @@
+import ArrowLink from '../../../components/ui/ArrowLink'
+import Badge from '../../../components/ui/Badge'
+import { ButtonAnchor } from '../../../components/ui/Button'
 import Icon from '../../../components/ui/Icon'
-import DisplayTitle from '../../../components/ui/DisplayTitle'
 import type { Simulator } from '../types/simulator'
 import FlowDiagram from './FlowDiagram'
 
-interface SimulatorCardProps {
-    simulator: Simulator
-    onNavigate: (target: string) => void
-}
-
-export default function SimulatorCard({ simulator, onNavigate }: SimulatorCardProps) {
+export default function SimulatorCard({ simulator }: { simulator: Simulator }) {
     const titleId = `simulator-${simulator.id}`
+
     return (
-        <article aria-labelledby={titleId} className="flex flex-col gap-5 rounded-xl border border-sle-border-subtle bg-sle-surface p-5 sm:p-7">
-            <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <DisplayTitle id={titleId}>{simulator.name}</DisplayTitle>
-                <span className="shrink-0 rounded-full bg-sle-success-bg px-5 py-1 text-xs text-sle-green-strong">Externo</span>
+        <article
+            aria-labelledby={titleId}
+            className="flex h-full flex-col gap-5 overflow-hidden rounded-lg border border-line border-t-4 border-t-[#c98a00] bg-surface p-5 transition motion-safe:hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ink/5 lg:p-6"
+        >
+            <header className="flex flex-wrap items-center justify-between gap-3">
+                <h2 id={titleId} className="font-display text-2xl leading-8 font-semibold text-ink">
+                    {simulator.name}
+                </h2>
+                <Badge tone="neutral">Externo</Badge>
             </header>
 
             <FlowDiagram caption={simulator.flowCaption} steps={simulator.steps} />
 
-            <p className="text-base text-sle-text">{simulator.description}</p>
+            <p className="text-base leading-6 text-ink">{simulator.description}</p>
 
-            <p className="flex items-center gap-2 break-all text-xs text-sle-text-secondary">
-                <Icon name="globe" className="size-3.5 shrink-0" />
-                {simulator.host} · Enlace externo
+            <p className="flex items-center gap-2 text-xs text-ink-soft">
+                <Icon name="external" size={14} className="shrink-0" />
+                {simulator.host} · Sitio externo
             </p>
 
-            <a
-                href={simulator.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 w-full items-center justify-center sm:w-fit gap-2 rounded-lg bg-sle-blue-strong px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-sle-navy"
-            >
+            <ButtonAnchor href={simulator.url} external className="w-full sm:w-fit">
                 {simulator.cta}
-                <Icon name="arrow-up-right" />
+                <Icon name="external" size={16} />
                 <span className="sr-only">(se abre en otra pestaña)</span>
-            </a>
+            </ButtonAnchor>
 
-            <div className="mt-auto flex flex-col gap-2 border-t border-sle-border pt-5">
-                <span className="text-xs text-sle-text-secondary">Práctica de ejemplo</span>
-                <h3 className="font-display text-2xl font-semibold leading-8 text-sle-navy">{simulator.practice.title}</h3>
-                <button
-                    type="button"
-                    onClick={() => onNavigate(simulator.practice.target)}
-                    className="inline-flex w-fit max-w-full items-start gap-1 text-left text-sm font-medium text-sle-blue-strong hover:underline"
-                >
-                    {simulator.practice.link}
-                    <Icon name="arrow-right" className="mt-0.5 size-3.5 shrink-0" />
-                </button>
+            <div className="mt-auto flex flex-col gap-2 border-t border-line pt-5">
+                <span className="text-xs text-ink-soft uppercase">Práctica de ejemplo</span>
+                <h3 className="font-display text-lg leading-7 font-semibold text-ink">{simulator.practice.title}</h3>
+                <ArrowLink to={simulator.practice.to}>{simulator.practice.label}</ArrowLink>
             </div>
         </article>
     )

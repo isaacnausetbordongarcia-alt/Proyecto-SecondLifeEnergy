@@ -1,54 +1,91 @@
-import { useForum } from '../hooks/useForum'
-import { getSession } from '../../../services/session'
-import ForumIntro from '../components/ForumIntro'
-import ReadOnlyBanner from '../components/ReadOnlyBanner'
-import ForumToolbar from '../components/ForumToolbar'
+import Button, { ButtonLink } from '../../../components/ui/Button'
+import Icon from '../../../components/ui/Icon'
+import Notice from '../../../components/ui/Notice'
+import PageHeader from '../../../components/ui/PageHeader'
+import { ROUTES } from '../../../config/routes'
+import { useSession } from '../../../hooks/useSession'
+import { useUrlFilters } from '../../../hooks/useUrlFilters'
+import { matches } from '../../../utils/text'
 import CategoryList from '../components/CategoryList'
 import ConversationsPanel from '../components/ConversationsPanel'
+import ForumFilters from '../components/ForumFilters'
+import { useForum } from '../hooks/useForum'
+import type { ForumThread } from '../types/forum'
 
-interface ForumPageProps {
-    /** Se llama cuando una persona sin sesión intenta participar */
-    onLogin: () => void
-    /** Se llama al pulsar "Nuevo hilo" con sesión activa */
-    onNewThread?: () => void
-}
+const FILTER_KEYS = ['q', 'tema'] as const
 
-export default function ForumPage({ onLogin, onNewThread }: ForumPageProps) {
-    const forum = useForum()
-    const isGuest = !getSession()
+export default function ForumPage() {
+    const filters = useUrlFilters(FILTER_KEYS)
+    const { state, reload } = useForum()
+    const session = useSession()
+
+    const categories = state.status === 'ready' ? state.categories : []
+    const categoryNames = new Map(categories.map(category => [String(category.id), category.name]))
+    const activeCategory = categoryNames.get(filters.values.tema)
+
+    const threads: ForumThread[] = state.status === 'ready'
+        ? state.questions
+            .filter(question => !filters.values.tema || String(question.categoryId) === filters.values.tema)
+            .filter(question => matches(`${question.title} ${question.content}`, filters.values.q))
+            .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? '') || b.id - a.id)
+            .map(question => ({ ...question, categoryName: categoryNames.get(String(question.categoryId)) }))
+        : []
 
     return (
-        <main className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 lg:px-12 lg:pb-24">
-            <ForumIntro />
+        <div className="flex flex-col gap-8">
+            <PageHeader
+                title="Foro"
+                icon="chat"
+                tone="navy"
+                description="Comparta dudas, experiencias y recursos con la comunidad. Consulte los hilos por tema y participe con su cuenta invitada."
+                breadcrumb={[{ label: 'Inicio', to: ROUTES.home }, { label: 'Foro' }]}
+            />
 
-            {isGuest && <ReadOnlyBanner />}
+            {session ? (
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm text-ink-soft">Ha iniciado sesión como {session.username}.</p>
+                    {/* Thread creation is not connected to the API yet */}
+                    <Button disabled title="Disponible próximamente">
+                        <Icon name="plus" size={18} />
+                        Nuevo hilo · Próximamente
+                    </Button>
+                </div>
+            ) : (
+                <div className="flex flex-col gap-3">
+                    <Notice title="Modo de lectura pública">
+                        Puede leer los hilos sin iniciar sesión. Para abrir un hilo o responder se necesita una cuenta invitada; no hay registro abierto.
+                    </Notice>
+                    <ButtonLink to={ROUTES.login} variant="secondary" className="self-start">
+                        <Icon name="lock" size={18} />
+                        Iniciar sesión para participar
+                    </ButtonLink>
+                </div>
+            )}
 
-            <div className="mt-6">
-                <ForumToolbar
-                    categories={forum.categories}
-                    categoryId={forum.categoryId}
-                    query={forum.draftQuery}
-                    canCreate={!isGuest}
-                    onQueryChange={forum.setDraftQuery}
-                    onCategoryChange={forum.setCategoryId}
-                    onSearch={forum.search}
-                    onNewThread={isGuest ? onLogin : (onNewThread ?? (() => undefined))}
-                />
-            </div>
+            {/* `key` resets the form when filters change or topics finish loading */}
+            <ForumFilters
+                key={`${filters.formKey}|${categories.length}`}
+                values={filters.values}
+                categories={categories}
+                onSubmit={filters.setFilters}
+            />
 
-            <div className="mt-10 flex flex-col gap-8 lg:flex-row lg:items-start">
-                <CategoryList categories={forum.categories} activeId={forum.categoryId} onSelect={forum.setCategoryId} />
+            <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+                {state.status === 'ready' && (
+                    <CategoryList
+                        categories={categories}
+                        activeId={filters.values.tema}
+                        onSelect={id => filters.setParam('tema', id || null)}
+                    />
+                )}
                 <ConversationsPanel
-                    threads={forum.threads}
-                    categoryNames={forum.categoryNames}
-                    topicLabel={forum.activeCategory?.name ?? 'Todos los temas'}
-                    loading={forum.loading}
-                    error={forum.error}
-                    isGuest={isGuest}
-                    onRetry={forum.reload}
-                    onLogin={onLogin}
+                    threads={threads}
+                    topicLabel={activeCategory ?? 'Todos los temas'}
+                    loading={state.status === 'loading'}
+                    error={state.status === 'error' ? state.message : null}
+                    onRetry={reload}
                 />
             </div>
-        </main>
+        </div>
     )
 }

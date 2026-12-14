@@ -1,7 +1,7 @@
 export interface AuditLog {
     id: number
     userId: number
-    entity: string                                  // tabla afectada
+    entity: string
     entityId: number
     action: string
     previousValues?: Record<string, unknown> | null

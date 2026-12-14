@@ -1,7 +1,6 @@
 import type { SVGProps } from 'react'
 
-// Iconos de trazo (24x24) usados en el diseño de Figma.
-// Se dibujan con `currentColor`, así que toman el color del texto del contenedor.
+// Stroke icons drawn with `currentColor`, so they inherit the text color.
 const PATHS = {
     box: 'M21 8 12 3 3 8v8l9 5 9-5V8ZM3 8l9 5 9-5M12 13v8',
     book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 16a2 2 0 0 1 2-2h13',
@@ -38,6 +37,9 @@ const PATHS = {
     clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v4l3 2',
     logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
     users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 10a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7M22 21a7 7 0 0 0-4-6.3',
+    lock: 'M6 11h12v10H6V11Zm2 0V8a4 4 0 0 1 8 0v3m-4 4v2',
+    thermometer: 'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0Zm2 3v-6',
+    bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z',
 } as const
 
 export type IconName = keyof typeof PATHS

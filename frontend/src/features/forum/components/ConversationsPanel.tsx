@@ -1,60 +1,52 @@
-import type { Question } from '../../questions/types/question'
-import OutlineButton from './OutlineButton'
-import EmptyThreads from './EmptyThreads'
-import ThreadItem from './ThreadItem'
-import Icon from '../../../components/ui/Icon'
-import DisplayTitle from '../../../components/ui/DisplayTitle'
+import Button from '../../../components/ui/Button'
+import EmptyState from '../../../components/ui/EmptyState'
+import Notice from '../../../components/ui/Notice'
+import { stagger } from '../../../utils/stagger'
+import type { ForumThread } from '../types/forum'
+import ThreadCard from './ThreadCard'
 
 interface ConversationsPanelProps {
-    threads: Question[]
-    categoryNames: Map<number, string>
+    threads: ForumThread[]
     topicLabel: string
     loading: boolean
-    error: string
-    isGuest: boolean
+    error: string | null
     onRetry: () => void
-    onLogin: () => void
 }
 
-export default function ConversationsPanel({
-    threads, categoryNames, topicLabel, loading, error, isGuest, onRetry, onLogin,
-}: ConversationsPanelProps) {
+export default function ConversationsPanel({ threads, topicLabel, loading, error, onRetry }: ConversationsPanelProps) {
     return (
-        <section aria-labelledby="forum-threads-title" className="flex-1 min-w-0 space-y-5 rounded-xl border border-sle-border-subtle bg-sle-surface p-5 sm:p-7">
-            <header>
-                <DisplayTitle id="forum-threads-title">Conversaciones</DisplayTitle>
-                <p className="text-base text-sle-text-secondary">
-                    {topicLabel}{isGuest ? ' · Lectura pública' : ''}
-                </p>
+        <section aria-labelledby="forum-threads-title" className="flex min-w-0 flex-1 flex-col gap-5 rounded-lg border border-line bg-surface p-5 lg:p-6">
+            <header className="flex flex-col gap-1">
+                <h2 id="forum-threads-title" className="font-display text-2xl leading-8 font-semibold text-ink">
+                    Conversaciones
+                </h2>
+                <p className="text-sm text-ink-soft">{topicLabel}</p>
             </header>
 
             <div aria-live="polite" aria-busy={loading}>
                 {loading ? (
-                    <p className="rounded-xl bg-sle-base px-6 py-11 text-center text-base text-sle-text-secondary">Cargando conversaciones…</p>
-                ) : threads.length > 0 ? (
-                    <ul className="space-y-3">
-                        {threads.map(thread => (
-                            <ThreadItem key={thread.id} thread={thread} categoryName={categoryNames.get(thread.categoryId)} />
+                    <p className="rounded-lg bg-page px-6 py-10 text-center text-ink-soft">Cargando conversaciones…</p>
+                ) : error ? (
+                    <div className="flex flex-col items-start gap-3">
+                        <Notice tone="error" title="No se han podido cargar las conversaciones">
+                            {error}
+                        </Notice>
+                        <Button variant="secondary" onClick={onRetry}>
+                            Reintentar
+                        </Button>
+                    </div>
+                ) : threads.length === 0 ? (
+                    <EmptyState>No hay conversaciones que coincidan con la búsqueda.</EmptyState>
+                ) : (
+                    <ul className="flex flex-col gap-3">
+                        {threads.map((thread, index) => (
+                            <li key={thread.id} className="motion-safe:animate-fade-up" style={stagger(index)}>
+                                <ThreadCard thread={thread} />
+                            </li>
                         ))}
                     </ul>
-                ) : error && isGuest ? (
-                    <EmptyThreads />
-                ) : error ? (
-                    <EmptyThreads title="No se pudieron cargar las conversaciones" message={error} action={{ label: 'Reintentar', onClick: onRetry }} />
-                ) : (
-                    <EmptyThreads />
                 )}
             </div>
-
-            {isGuest && (
-                <>
-                    <p className="flex items-center gap-2 text-xs text-sle-text-secondary">
-                        <Icon name="lock" />
-                        Para abrir un hilo o responder, accede con tu cuenta invitada
-                    </p>
-                    <OutlineButton onClick={onLogin} className="w-full sm:w-auto">Iniciar sesión</OutlineButton>
-                </>
-            )}
         </section>
     )
 }

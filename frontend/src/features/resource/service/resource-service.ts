@@ -3,7 +3,7 @@ import type { Resource, ResourcePayload } from '../types/resource'
 
 type ResourceFilters = Record<string, string | number | boolean | null | undefined>
 
-// Convierte los filtros en query string ignorando los vacíos: ?type=pdf&topic=leds
+// Builds the query string, skipping empty filters: ?type=pdf&topic=leds
 const buildQuery = (filters?: ResourceFilters) => {
     const params = new URLSearchParams()
     Object.entries(filters ?? {}).forEach(([key, value]) => {

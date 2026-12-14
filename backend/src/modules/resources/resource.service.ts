@@ -39,7 +39,7 @@ export class ResourceService {
         const resource = await Resource.findByPk(id);
         if (!resource) return null;
 
-        // Evitamos modificar id y createdAt
+        // Do not allow changing id or createdAt
         const { id: _id, createdAt: _createdAt, ...allowed } = data;
         return resource.update(allowed);
     }

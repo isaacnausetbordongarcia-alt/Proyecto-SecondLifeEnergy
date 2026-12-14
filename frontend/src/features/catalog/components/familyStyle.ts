@@ -2,13 +2,10 @@ import type { IconName } from '../../../components/ui/Icon'
 
 interface FamilyStyle {
     icon: IconName
-    /** Fondo de la cabecera de la tarjeta. */
     background: string
-    /** Color del icono. */
     color: string
 }
 
-// Cada familia de material tiene su icono y su color suave, para distinguir las tarjetas de un vistazo.
 const STYLES: Record<string, FamilyStyle> = {
     SOLAR: { icon: 'sun', background: 'bg-success-soft', color: 'text-brand-green-strong' },
     MEDICIÓN: { icon: 'gauge', background: 'bg-info-soft', color: 'text-action' },

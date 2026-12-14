@@ -1,21 +1,12 @@
-/**
- * Color de cada sección de la web. Se usa en el menú, en las tarjetas del Inicio y en la
- * cabecera de cada página, para que el visitante reconozca siempre en qué sección está.
- */
+/** Color theme of each site section, shared by the menu, home cards and page headers. */
 export type SectionTone = 'green' | 'blue' | 'amber' | 'navy' | 'slate'
 
 interface SectionTheme {
-    /** Fondo y borde de la cabecera de la página. */
     panel: string
-    /** Franja de color (lateral en cabeceras, superior en tarjetas). */
     bar: string
-    /** Recuadro del icono principal (color sólido). */
     icon: string
-    /** Recuadro del icono en tarjetas (color suave). */
     soft: string
-    /** Texto y subrayado del enlace activo en el menú. */
     nav: string
-    /** Texto de acento (miga de pan actual). */
     text: string
 }
 

@@ -1,65 +1,42 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { forumCategoryService } from '../../forum-category/services/forum-category-services'
+import type { ForumCategory } from '../../forum-category/types/forum-category'
 import { questionService } from '../../questions/service/question-sevice'
 import type { Question } from '../../questions/types/question'
-import { forumCategoryService } from '../services/forum-category-service'
-import type { ForumCategory } from '../types/forum'
+
+type ForumState =
+    | { status: 'loading' }
+    | { status: 'error'; message: string }
+    | { status: 'ready'; categories: ForumCategory[]; questions: Question[] }
 
 export function useForum() {
-    const [categories, setCategories] = useState<ForumCategory[]>([])
-    const [questions, setQuestions] = useState<Question[]>([])
-    const [categoryId, setCategoryId] = useState<number | null>(null)
-    const [draftQuery, setDraftQuery] = useState('')
-    const [query, setQuery] = useState('')
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState('')
-    const [reloadKey, setReloadKey] = useState(0)
+    const [state, setState] = useState<ForumState>({ status: 'loading' })
+    const [attempt, setAttempt] = useState(0)
 
     useEffect(() => {
         let active = true
         Promise.all([forumCategoryService.getAll(), questionService.getAll()])
-            .then(([categoryData, questionData]) => {
-                if (!active) return
-                setCategories(categoryData)
-                setQuestions(questionData)
+            .then(([categories, questions]) => {
+                if (active) setState({ status: 'ready', categories, questions })
             })
             .catch((cause: unknown) => {
                 if (!active) return
-                setError(cause instanceof TypeError
-                    ? 'No se pudo conectar con el servidor.'
-                    : cause instanceof Error ? cause.message : 'No se pudieron cargar las conversaciones.')
+                setState({
+                    status: 'error',
+                    message: cause instanceof TypeError
+                        ? 'No se ha podido conectar con el servidor. Compruebe que el servidor está en funcionamiento.'
+                        : cause instanceof Error ? cause.message : 'No se han podido cargar las conversaciones.',
+                })
             })
-            .finally(() => { if (active) setLoading(false) })
-        return () => { active = false }
-    }, [reloadKey])
+        return () => {
+            active = false
+        }
+    }, [attempt])
 
-    const reload = useCallback(() => {
-        setLoading(true)
-        setError('')
-        setReloadKey(key => key + 1)
-    }, [])
-
-    const categoryNames = useMemo(
-        () => new Map(categories.map(category => [category.id, category.name])),
-        [categories],
-    )
-
-    const threads = useMemo(() => {
-        const text = query.trim().toLowerCase()
-        return questions
-            .filter(question => categoryId === null || question.categoryId === categoryId)
-            .filter(question => !text
-                || question.title.toLowerCase().includes(text)
-                || question.content.toLowerCase().includes(text))
-            .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? '') || b.id - a.id)
-    }, [questions, categoryId, query])
-
-    const activeCategory = categories.find(category => category.id === categoryId) ?? null
-
-    return {
-        categories, categoryNames, threads, activeCategory,
-        categoryId, setCategoryId,
-        draftQuery, setDraftQuery,
-        search: () => setQuery(draftQuery),
-        loading, error, reload,
+    function reload() {
+        setState({ status: 'loading' })
+        setAttempt(value => value + 1)
     }
+
+    return { state, reload }
 }
