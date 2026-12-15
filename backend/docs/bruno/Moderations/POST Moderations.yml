@@ -1,0 +1,26 @@
+info:
+  name: POST Moderations
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:3000/api/moderations
+  body:
+    type: json
+    data: |-
+      {
+        "moderatorId": 1,
+        "questionId": 2,
+        "action": "approve"
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
