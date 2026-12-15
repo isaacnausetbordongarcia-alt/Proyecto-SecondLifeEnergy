@@ -1,0 +1,21 @@
+info:
+  name: POST ArticlesResources
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:3000/api/articles/12/resources/1
+  body:
+    type: json
+    data: ""
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

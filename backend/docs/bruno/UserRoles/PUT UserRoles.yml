@@ -1,0 +1,24 @@
+info:
+  name: PUT UserRoles
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: http://localhost:3000/api/user-roles/1/1
+  body:
+    type: json
+    data: |-
+      {
+        "assignedAt": "2026-11-05T10:00:00.000Z"
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

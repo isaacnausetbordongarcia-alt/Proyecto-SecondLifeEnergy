@@ -1,0 +1,26 @@
+info:
+  name: POST RequestItems
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:3000/api/request-items
+  body:
+    type: json
+    data: |-
+      {
+        "requestId": 1,
+        "articleId": 5,
+        "quantity": 2
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

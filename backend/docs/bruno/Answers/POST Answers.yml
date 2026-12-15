@@ -1,0 +1,27 @@
+info:
+  name: POST Answers
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:3000/api/answers
+  body:
+    type: json
+    data: |-
+      {
+        "questionId": 2,
+        "authorId": 1,
+        "content": "Depende del uso.",
+        "status": "published"
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
