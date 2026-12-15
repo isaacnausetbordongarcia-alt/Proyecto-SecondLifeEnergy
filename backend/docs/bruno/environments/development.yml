@@ -1,0 +1,5 @@
+name: development
+variables:
+  - name: token
+    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTcyOTQ1MDgsImV4cCI6MTc5NzI5ODEwOCwiYXVkIjoic2Vjb25kbGlmZWVuZXJneS1jbGllbnQiLCJpc3MiOiJzZWNvbmRsaWZlZW5lcmd5LWFwaSIsInN1YiI6IjEifQ.LtJhvdLQKY17qollN4gzixUn_slIB4Uat7hmsa4ZUs0
+    description: ""

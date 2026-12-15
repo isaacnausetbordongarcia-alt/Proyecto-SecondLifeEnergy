@@ -40,7 +40,7 @@ Question.init(
     categoryId: {
       type: DataTypes.INTEGER.UNSIGNED,
       allowNull: false,
-      references: { model: "categories", key: "id" },
+      references: { model: "forum_categories", key: "id" },
       onUpdate: "CASCADE",
       onDelete: "RESTRICT",
     },

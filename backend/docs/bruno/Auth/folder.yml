@@ -1,0 +1,10 @@
+info:
+  name: Auth
+  type: folder
+  seq: 26
+
+request:
+  auth:
+    type: basic
+    username: admin@secondlifeenergy.com
+    password: mysecret

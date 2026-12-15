@@ -4,25 +4,39 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "cross-env NODE_ENV=development tsx watch src/server.ts",
+    "dev:test": "cross-env NODE_ENV=test tsx src/server.ts",
     "build": "tsc",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "db:migrate": "cd database && sequelize-cli db:migrate",
+    "db:migrate:undo": "cd database && sequelize-cli db:migrate:undo",
+    "db:migrate:status": "cd database && sequelize-cli db:migrate:status",
+    "db:seed": "cd database && sequelize-cli db:seed:all",
+    "db:seed:undo": "cd database && sequelize-cli db:seed:undo:all"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
-    "express": "^5.2.1",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
     "mysql2": "^3.24.4",
+    "pg": "^8.23.1",
+    "pg-hstore": "^2.3.4",
     "sequelize": "^6.37.8"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.3.0",
     "@types/node": "^26.5.1",
+    "cross-env": "^10.1.0",
     "sequelize-cli": "^6.6.5",
     "tsx": "^4.23.13",
     "typescript": "^7.0.2"

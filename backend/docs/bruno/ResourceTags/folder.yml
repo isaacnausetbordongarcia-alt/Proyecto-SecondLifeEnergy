@@ -1,0 +1,8 @@
+info:
+  name: ResourceTags
+  type: folder
+  seq: 17
+
+request:
+  auth:
+    type: bearer

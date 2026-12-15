@@ -1,0 +1,25 @@
+info:
+  name: POST ArticleCategories
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:3000/api/article-categories
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Baterías de plomo",
+        "parentCategoryId": 1
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

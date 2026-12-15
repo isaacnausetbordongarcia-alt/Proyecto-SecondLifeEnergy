@@ -38,7 +38,7 @@ Moderation.init(
     moderatorId: {
       type: DataTypes.INTEGER.UNSIGNED,
       allowNull: false,
-      references: { model: "moderators", key: "id" },
+      references: { model: "users", key: "id" },
       onUpdate: "CASCADE",
       onDelete: "RESTRICT",
     },
